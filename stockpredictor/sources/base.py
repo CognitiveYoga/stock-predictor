@@ -31,3 +31,12 @@ class Source(ABC):
     @abstractmethod
     def shares(self, ticker, date):
         """(share count, day it was reported), on or before date, or (None, None)."""
+
+    def financials(self, ticker):
+        """Company accounts for the symbol finder: {item: [[date, value, currency], ...]},
+        oldest first, with items named like quarterlyTotalAssets. Empty if none."""
+        return {}
+
+    def about(self, ticker):
+        """Name, exchange, sector, industry and news, a list of [date, title, publisher]."""
+        return {}

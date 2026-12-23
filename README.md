@@ -52,6 +52,36 @@ closes. It logs a new live prediction for every stock and fills in
 results. Prices are Yahoo's daily closes, not real-time. To stop
 it: Actions tab, "Refresh the website", "...", "Disable workflow".
 
+## Symbol finder
+Chooses which symbols are worth predicting. It is separate from
+the predictor and the website for now. [SYMBOLS.md](SYMBOLS.md)
+has the newest list.
+```
+python find.py --collect                     # download and rate, about 20 minutes
+python find.py                               # the best 10
+python find.py --theme AI --max-price 0.01   # by market or price
+python find.py --us-only --sector Healthcare
+```
+1. **Collect** the symbols in `symbols/list.csv`: 328 OTC symbols.
+   They are the 319 that Yahoo listed under a dime with at least
+   100,000 shares traded a day, plus the original 10 (one is in both).
+2. **Keep up to 100 solid ones:** $0.0005 to $0.10, at least $1,000
+   traded a day, accounts under 15 months old, and no core value
+   missing. Those that also report sales come first.
+3. **Expert score:** points for 9 ratios that analysts use, such as
+   cash against bills due, Altman's Z-score and new shares issued.
+4. **AI rating:** trained on the solid stocks' past prices to give the
+   odds of touching double within a month. It does not read the accounts,
+   because past accounts as they were known at the time are not available.
+5. **Narrow to 10** by the average of the two.
+
+Everything is in `symbols/symbols.db`, a SQLite database. Each symbol
+keeps its ID for good, and each collection adds a dated row.
+`symbols/symbols.csv` has the newest rows. The limits are in
+`stockpredictor/settings.py`.
+
+The AI market tag is only a word search in names and news titles.
+
 ## Goal
 Give it one date. It ranks US penny stocks by their odds of
 doubling the next trading day. For past dates, it then shows
@@ -192,6 +222,8 @@ trading cost, years of history, number of picks and request speed.
 ### Files
 - `predict.py`: run it with a date
 - `refresh.py`: adds stocks and keeps the website current
+- `find.py`: the symbol finder
+- `symbols/`: its list and database
 - `stockpredictor/settings.py`: every number you can change
 - `stockpredictor/sources/`: one file per data source
 - `stockpredictor/`: dates, splits, features, model,
@@ -237,6 +269,8 @@ To be set before the long test starts.
 ## Roadmap
 - [x] Version 1, as described above
 - [x] Website with 10 slots, any US stock, charts and a trade list
+- [x] First symbol finder: 328 collected, up to 100 kept, 10 chosen
+- [ ] Symbol finder on the website, after a mock-up
 - [ ] Login, and trades synced from E*TRADE or other brokers
 - [ ] Real-time prices
 - [ ] Search the whole market for the best 10

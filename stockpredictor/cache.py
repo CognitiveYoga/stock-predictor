@@ -41,6 +41,14 @@ class CachedSource:
         return self._remember(self.folder / f"{ticker}.facts.json",
                               lambda: self.source.facts(ticker))
 
+    def financials(self, ticker):
+        return self._remember(self.folder / f"{ticker}.financials.{self.stamp}.json",
+                              lambda: self.source.financials(ticker))
+
+    def about(self, ticker):
+        return self._remember(self.folder / f"{ticker}.about.{self.stamp}.json",
+                              lambda: self.source.about(ticker))
+
     def shares(self, ticker, date):
         def make():
             count, day = self.source.shares(ticker, date)
