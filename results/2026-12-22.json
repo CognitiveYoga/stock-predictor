@@ -1,0 +1,54 @@
+{
+ "eligible": [
+  "AABB",
+  "NXGB",
+  "BCDS",
+  "AIBT"
+ ],
+ "left_out": {
+  "HYSR": "no price from the data source for that day",
+  "CYBL": "price 0.0009 is outside the limits",
+  "RITE": "price 0.0009 is outside the limits",
+  "MVCO": "price 0.0007 is outside the limits",
+  "CRCW": "no price from the data source for that day",
+  "STEK": "price 0.0001 is outside the limits"
+ },
+ "checks": {
+  "day": {
+   "rows": 7815,
+   "held_before_widening": 0.8210762331838565
+  },
+  "week": {
+   "rows": 7787,
+   "held_before_widening": 0.7894027840143691
+  },
+  "month": {
+   "rows": 7682,
+   "held_before_widening": 0.706067415730337
+  },
+  "year": {
+   "rows": 6142,
+   "held_before_widening": 0.41562064156206413
+  },
+  "odds": {
+   "rows": 7815,
+   "doubled": 106,
+   "newer_rows": 2230,
+   "newer_doubled": 21,
+   "guessed_rate": 0.011122360565042809,
+   "real_rate": 0.009417040358744395,
+   "ranking": 0.9240121580547113
+  }
+ },
+ "asked": "2026-12-22",
+ "close_date": "2026-12-22",
+ "early": false,
+ "made_at": "2026-12-23T18:19:22+00:00",
+ "source": "Yahoo Finance",
+ "after_the_fact": false,
+ "latest": {
+  "picks": 4,
+  "doubled": "pending",
+  "at_close": "pending"
+ }
+}
