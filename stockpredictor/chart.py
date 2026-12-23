@@ -17,7 +17,7 @@ def draw(table, actual, info, path):
     seen = 0
     for y, row in enumerate(table.itertuples()):
         low, high = change(row.day_low, row.close), change(row.day_high, row.close)
-        ax.plot([low, high], [y, y], color=RANGE, lw=9, solid_capstyle="round", zorder=2)
+        ax.plot([low, high], [y, y], color=RANGE, lw=9, solid_capstyle="butt", zorder=2)
         ax.plot(change(row.day_mid, row.close), y, "o", ms=9, color=PREDICTED,
                 mec="white", mew=1.5, zorder=3)
         real = actual[row.ticker]["day"]

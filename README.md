@@ -4,7 +4,18 @@ A Python app that tests whether stock predictions
 beat chance. No real trading, no broker.
 
 ## Status
-Version 1 is planned and waiting for approval. No code yet.
+Version 1 is built. See [RESULTS.md](RESULTS.md) for the
+newest run and links to the others.
+
+## Run it
+```
+pip install -r requirements.txt
+python predict.py 2025-12-25
+python -m pytest
+```
+Running a date again keeps its predictions and fills in any
+results that have come in. No computer? Open `colab.ipynb` in
+Google Colab.
 
 ## Goal
 Give it one date. It ranks US penny stocks by their odds of
@@ -21,7 +32,7 @@ whole market for the best 10 comes later.
 - Never invent prices
 - Never store API keys in this repository
 
-## Version 1 plan
+## How version 1 works
 
 ### Date
 - If the market was closed, use the last trading day before.
@@ -98,7 +109,7 @@ pass on 2026-12-22, going by Yahoo's data on 2026-12-23.
 Printed, and saved for a phone:
 - `RESULTS.md`: the newest run, with links to earlier ones
 - `results/<date>.md`: one page per date, kept
-- `results/<date>.csv`: the saved predictions
+- `results/<date>.csv` and `.json`: the saved predictions
 
 Each page has:
 - Table of 10: ticker, name, exchange, price, odds of doubling,
@@ -130,8 +141,9 @@ trading cost, years of history, number of picks and request speed.
 
 ### Files
 - `predict.py`: run it with a date
+- `stockpredictor/settings.py`: every number you can change
 - `stockpredictor/sources/`: one file per data source
-- `stockpredictor/`: settings, splits, features, model,
+- `stockpredictor/`: dates, splits, features, model,
   trade rule and report
 - `tests/`
 - `colab.ipynb`
@@ -171,7 +183,7 @@ Each run predicts the next day, week, month and year.
 To be set before the long test starts.
 
 ## Roadmap
-- [ ] Version 1, as planned above
+- [x] Version 1, as described above
 - [ ] Search the whole market for the best 10
 - [ ] More data sources, including paid ones
 - [ ] Compare with random picks and an index fund

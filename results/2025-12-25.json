@@ -1,0 +1,53 @@
+{
+ "eligible": [
+  "HYSR",
+  "AABB",
+  "CYBL",
+  "RITE",
+  "MVCO",
+  "CRCW",
+  "NXGB",
+  "BCDS",
+  "STEK",
+  "AIBT"
+ ],
+ "left_out": {},
+ "checks": {
+  "day": {
+   "rows": 6748,
+   "held_before_widening": 0.8081979891724671
+  },
+  "week": {
+   "rows": 6718,
+   "held_before_widening": 0.7745327102803738
+  },
+  "month": {
+   "rows": 6565,
+   "held_before_widening": 0.6926770708283313
+  },
+  "year": {
+   "rows": 4599,
+   "held_before_widening": 0.17401259301659988
+  },
+  "odds": {
+   "rows": 6748,
+   "doubled": 98,
+   "newer_rows": 2586,
+   "newer_doubled": 37,
+   "guessed_rate": 0.00777480761936815,
+   "real_rate": 0.014307811291569992,
+   "ranking": 0.7151347110154486
+  }
+ },
+ "asked": "2025-12-25",
+ "close_date": "2025-12-24",
+ "early": false,
+ "made_at": "2026-12-23T18:20:15+00:00",
+ "source": "Yahoo Finance",
+ "after_the_fact": true,
+ "latest": {
+  "picks": 10,
+  "doubled": "0 of 10",
+  "at_close": "-4.7%"
+ }
+}
