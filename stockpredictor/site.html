@@ -25,7 +25,7 @@ button { cursor:pointer }
 header { background:var(--deep); color:var(--pale); padding:16px var(--gut) 0 }
 header .wrap { display:flex; flex-direction:column; gap:14px }
 .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 40px }
-.logo { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; font-stretch:112% }
+.logo { border:0; background:none; padding:0; min-height:44px; display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; font-stretch:112% }
 .add { flex:0 1 460px; min-width:0; display:flex; gap:8px }
 .field { font-size:16px; min-height:46px; width:100%; min-width:0; padding:0 12px; border:1px solid #5f7b76; border-radius:8px; background:#fff; color:var(--ink) }
 .go { font-weight:700; min-height:46px; padding:0 20px; border:0; border-radius:8px; background:var(--green); color:#fff; white-space:nowrap; text-decoration:none; display:inline-flex; align-items:center; justify-content:center }
@@ -33,6 +33,7 @@ header .wrap { display:flex; flex-direction:column; gap:14px }
 .chips { align-items:center }
 .chip { display:inline-flex; align-items:center; border-radius:8px; background:#1b5f55 }
 .chip.on { background:#a9552b }
+.refill { min-height:44px; padding:0 14px; border:1px solid #6fa79c; border-radius:8px; background:none; font-size:15px; font-weight:700 }
 .chip button { border:0; background:none; min-height:44px; font-weight:700; font-size:15px; padding:0 2px 0 12px }
 .chip .x { min-width:34px; padding:0; font-weight:400; color:#cfe5df }
 #note { color:#f7cdb0; font-size:15px }
@@ -88,7 +89,7 @@ button.lane:hover { background:#12524a }
 .span { position:relative; height:34px; background:var(--mist); border-radius:6px; margin:6px 0 } .span i { position:absolute }
 form.trade { flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:14px }
 form.trade label { font-weight:600 } .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
-.scroll { overflow-x:auto }
+.scroll { overflow-x:auto; position:relative }
 table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums }
 th,td { padding:12px 10px; text-align:right; border-bottom:1px solid #d3e2dd } thead th { font-size:14px; color:var(--soft); border-bottom:2px solid var(--green) }
 .l { text-align:left } td button,th button { border:0; background:none; min-height:44px; padding:0; font-weight:700; color:var(--green); text-decoration:underline }
@@ -113,7 +114,7 @@ footer { background:var(--deep); color:#d3e8e2; padding:24px var(--gut); font-si
 <body>
 <header><div class="wrap">
 <div class="top">
-<div class="logo"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#a9552b"/><circle cx="20" cy="19" r="17.5" fill="#e39a6c"/><circle cx="20" cy="19" r="13" fill="none" stroke="#a9552b" stroke-width="1.6"/><path d="M14 23l5-6 4 3 5-7" fill="none" stroke="#6d3014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Stock Predictor</div>
+<button class="logo" data-do="refill" aria-label="Stock Predictor: bring back the original stocks" title="Bring back the original stocks"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#a9552b"/><circle cx="20" cy="19" r="17.5" fill="#e39a6c"/><circle cx="20" cy="19" r="13" fill="none" stroke="#a9552b" stroke-width="1.6"/><path d="M14 23l5-6 4 3 5-7" fill="none" stroke="#6d3014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Stock Predictor</button>
 <form class="add" id="add"><label class="said" for="symbol">Stock symbol</label>
 <input class="field" id="symbol" list="known" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="Any US stock symbol"><datalist id="known"></datalist>
 <button class="go hot">Add and run</button></form>
@@ -305,11 +306,14 @@ ${mine.length ? `<h2 style="margin-top:14px">Every trade</h2><div class="scroll"
 const loginPage = () => `<section class="plain" style="min-height:50vh"><div class="wrap stack" style="max-width:640px;margin-left:max(0px,calc((100% - 1240px)/2))"><h1>Login is not switched on yet</h1><p style="font-size:18px">You don't need an account. Everything on this site works without one.</p><p class="soft">Later, this is where you will log in to see your trades on any device and connect accounts such as E*TRADE. Until then, please don't enter broker details anywhere on this site.</p></div></section>`;
 
 const PAGES = { picks: ["Predictions", picksPage, "#0e4a43", "#eef7f3"], list: ["List", listPage, "#fff", "#0d2b28"], chart: ["Chart", chartPage, "#fff", "#0d2b28"], trades: ["My trades", tradesPage, "#f3c3a2", "#0d2b28"], login: ["Log in", loginPage, "#fff", "#0d2b28"] };
+const standard = () => D.list.filter(has).slice(0, D.slots), same = (a, b) => a.length === b.length && a.every((t) => b.includes(t));
+const emptyPage = () => `<section class="plain" style="min-height:40vh"><div class="wrap stack"><h1>Your slots are empty</h1><p style="font-size:18px">Type a stock symbol above, or bring back the original ${standard().length}.</p><button class="go" data-do="refill" style="align-self:flex-start">Bring back the original ${standard().length}</button></div></section>`;
+let before = null;
 function draw() {
   const mark = document.activeElement?.dataset?.do, id = document.activeElement?.id;
   $("nav").innerHTML = Object.entries(PAGES).map(([k, [w, , bg, ink]]) => `<button data-do="page:${k}" ${k === S.page ? `aria-current="page" style="--tab:${bg};--tabink:${ink}"` : ""}>${w}</button>`).join("");
-  $("chips").innerHTML = slots.map((t) => `<span class="chip${S.page === "chart" && t === S.stock ? " on" : ""}"><button data-do="open:${t}">${t}</button><button class="x" data-do="drop:${t}" aria-label="Remove ${t}">×</button></span>`).join("") + `<span class="small" style="color:var(--dim);padding-left:4px">${slots.length} of ${D.slots} slots</span>`;
-  $("main").innerHTML = D.runs.length ? PAGES[S.page][1]() : `<section class="plain"><h1>No predictions yet</h1></section>`;
+  $("chips").innerHTML = slots.map((t) => `<span class="chip${S.page === "chart" && t === S.stock ? " on" : ""}"><button data-do="open:${t}">${t}</button><button class="x" data-do="drop:${t}" aria-label="Remove ${t}">×</button></span>`).join("") + `<span class="small" style="color:var(--dim);padding-left:4px">${slots.length} of ${D.slots} slots</span>` + (same(slots, standard()) ? "" : `<button class="refill" data-do="refill">Bring back the original ${standard().length}</button>`);
+  $("main").innerHTML = D.runs.length ? (!slots.length && ["picks", "list"].includes(S.page) ? emptyPage() : PAGES[S.page][1]()) : `<section class="plain"><h1>No predictions yet</h1></section>`;
   if (S.page === "chart" && plot) point(plot.pts[plot.pts.length - 1]);
   const again = mark ? [...document.querySelectorAll("[data-do]")].find((e) => e.dataset.do === mark) : id && $(id);
   if (again && document.activeElement === document.body) again.focus({ preventScroll: true });
@@ -339,9 +343,12 @@ async function look() {
 }
 const DO = {
   page: (p) => go(p), open: (t) => go("chart", t), run: (i) => { S.run = Number(i); draw(); }, zoom: (z) => { S.zoom = z; draw(); },
+  refill: () => { if (same(slots, standard())) { say(`The original ${slots.length} stocks are already here.`); return go("picks"); }
+    before = slots; slots = standard(); keep.set("slots", slots); say(`The original ${slots.length} stocks are back.${before.length ? `<div class="row"><button data-do="unfill">Undo</button></div>` : ""}`); go("picks"); },
+  unfill: () => { if (!before) return; slots = before; before = null; keep.set("slots", slots); say("Your own stocks are back."); draw(); },
   past: (i) => { S.past = Number(i); draw(); }, ranges: () => { S.ranges = !S.ranges; draw(); },
   swap: (both) => { const [t, x] = both.split(":"); put(t, x); },
-  drop: (t) => { if (slots.length === 1) return say("Keep at least one stock."); slots = slots.filter((x) => x !== t); keep.set("slots", slots); say(`${t} removed. Type it in the box to bring it back.`); if (S.stock === t) S.stock = slots[0]; draw(); },
+  drop: (t) => { slots = slots.filter((x) => x !== t); keep.set("slots", slots); say(`${t} removed. Type it in the box to bring it back.`); if (S.stock === t && slots.length) S.stock = slots[0]; draw(); },
   trade: (t) => { S.sym = t; S.price = String(latest(t).v); S.tnote = ""; go("trades"); }, side: (k) => { S.side = k; S.tnote = ""; draw(); },
   undo: (id) => { const x = trades.find((y) => y.id === Number(id)), left = trades.filter((y) => y !== x); if (!x || !confirm(`Remove this trade: ${x.side} ${count(x.n)} ${x.t}?`)) return;
     if (!books(left.filter((y) => has(y.t)))) S.tnote = "Remove the later sale of these shares first."; else { trades = left; keep.set("trades", trades); S.tnote = "Trade removed."; } draw(); },
@@ -363,7 +370,7 @@ addEventListener("popstate", fromHash);
 const today = () => { const n = new Date(); return [n.getFullYear(), String(n.getMonth() + 1).padStart(2, "0"), String(n.getDate()).padStart(2, "0")].join("-"); };
 S.date = today(); S.price = S.sym ? String(latest(S.sym).v) : "";
 $("known").innerHTML = Object.keys(D.stocks).map((t) => `<option value="${t}">${esc(nameOf(t))}</option>`).join("");
-$("updated").textContent = `Prices from Yahoo Finance, last checked ${day(D.updated.slice(0, 10))} at ${D.updated.slice(11)} New York time.`;
+$("updated").textContent = `Prices from Yahoo Finance. Page updated ${day(D.updated.slice(0, 10))} at ${D.updated.slice(11)} New York time.`;
 fromHash();
 const ready = waiting.filter((w) => has(w.t)); waiting = waiting.filter((w) => !has(w.t) && Date.now() - w.at < DAY); keep.set("waiting", waiting);
 if (ready.length) offer(ready[0].t); else if (waiting.length) say(`Waiting for ${waiting.map((w) => esc(w.t)).join(", ")}. This page checks by itself.`);

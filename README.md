@@ -27,7 +27,8 @@ GitHub hosts `docs/index.html` for free. Anyone with the address
 can see it.
 
 - **Slots:** shows 1 to 10 stocks at a time. Type a symbol to add
-  one, or to replace one when all 10 slots are full.
+  one, or to replace one when all 10 slots are full. Tap the logo
+  to bring back the original 10.
 - **List:** one row a stock, with every past and live prediction,
   what happened and how far off it was. Also how many times the
   stock has doubled in a day over the past 5 years.
