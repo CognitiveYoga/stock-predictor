@@ -48,37 +48,71 @@
  "after_the_fact": false,
  "latest": {
   "picks": 4,
-  "doubled": "pending",
-  "at_close": "pending"
+  "doubled": "0 of 3",
+  "at_close": "+2.4%"
  },
  "actual": {
   "AABB": {
-   "day": "pending",
+   "day": 0.007699999958276749,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.061446602769741426
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.06750005093170083
+    }
+   },
+   "next_high": 0.008100000210106373
   },
   "NXGB": {
-   "day": "pending",
+   "day": 0.0019000000320374966,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.0876470628517412
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.15750005002220993
+    }
+   },
+   "next_high": 0.0019000000320374966
   },
   "BCDS": {
-   "day": "pending",
+   "day": "no data",
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": "no data",
+   "next_high": null
   },
   "AIBT": {
-   "day": "pending",
+   "day": 0.00139999995008111,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.04692303559219349
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.04692303559219349
+    }
+   },
+   "next_high": 0.00139999995008111
   }
  }
 }
