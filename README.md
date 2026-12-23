@@ -17,6 +17,11 @@ Running a date again keeps its predictions and fills in any
 results that have come in. No computer? Open `colab.ipynb` in
 Google Colab.
 
+## Website
+`docs/index.html` shows every saved run in a browser. Each run of
+`predict.py` rebuilds it. It is one file and also opens on its own.
+It is not hosted yet.
+
 ## Goal
 Give it one date. It ranks US penny stocks by their odds of
 doubling the next trading day. For past dates, it then shows
@@ -145,6 +150,7 @@ trading cost, years of history, number of picks and request speed.
 - `stockpredictor/sources/`: one file per data source
 - `stockpredictor/`: dates, splits, features, model,
   trade rule and report
+- `docs/index.html`: the website, built by the app
 - `tests/`
 - `colab.ipynb`
 

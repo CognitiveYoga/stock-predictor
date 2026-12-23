@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stock Predictor</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666,#a6a6a6);--line:light-dark(#e2e2e2,#383838);--fill:light-dark(#f4f4f4,#242424);--range:light-dark(#9dc8f7,#1757ac);--mid:light-dark(#257de0,#6aabf1);--real:light-dark(#f47230,#e76624)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:auto;padding:24px 16px 56px}
+h1{font-size:32px;line-height:1.1;margin:0 0 4px}
+h2{font-size:21px;line-height:1.25;margin:36px 0 6px}
+p{margin:0 0 10px;max-width:68ch}.soft{color:var(--soft)}
+label{display:block;font-weight:600;margin:22px 0 6px}
+select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px 12px;min-height:44px;width:100%;max-width:340px}
+.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 24px;margin:22px 0 0;padding:18px 0;border-block:1px solid var(--line)}
+.figures dt{color:var(--soft);font-size:14px}.figures dd{margin:0;font-size:29px;font-weight:700;line-height:1.2}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{flex:1;max-width:120px;font:inherit;color:inherit;min-height:44px;background:var(--fill);border:1px solid transparent;border-radius:8px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin-bottom:10px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{width:22px;height:10px;background:var(--range)}.key .m{width:12px;height:12px;border-radius:50%;background:var(--mid)}.key .r{width:11px;height:11px;transform:rotate(45deg);background:var(--real)}
+.row,.axis{display:grid;grid-template-columns:104px 1fr 16px;gap:12px;align-items:center}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:9px 0}summary::-webkit-details-marker{display:none}
+summary b{display:block;line-height:1.25}summary small{white-space:nowrap;color:var(--soft);font-size:13px}
+summary .row::after{content:"+";color:var(--soft);text-align:right}details[open] summary .row::after{content:"\2013"}
+.track,.ticks{position:relative;height:26px;margin:0 9px}
+.track::before{content:"";position:absolute;inset:-14px auto -14px var(--zero);border-left:1px solid var(--soft)}
+.track i,.track b{position:absolute;top:50%}
+.track i{height:11px;margin-top:-5px;background:var(--range)}
+.track .m,.track .r{width:14px;height:14px;margin:-7px;border:2px solid var(--bg);background:var(--mid);border-radius:50%}
+.track .r{background:var(--real);border-radius:0;transform:rotate(45deg)}
+.ticks span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--soft);white-space:nowrap}
+.more{padding:2px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 14px}
+th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--soft);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 20px;margin:0}
+.facts dt{color:var(--soft);font-size:13px}.facts dd{margin:0}
+ul{padding-left:20px;margin:6px 0;max-width:72ch}li{margin:5px 0}
+@media(max-width:480px){.row,.axis{grid-template-columns:92px 1fr 12px;gap:8px}.facts{grid-template-columns:1fr 1fr}.tabs button{padding:0 2px;font-size:15px;white-space:nowrap}table{font-size:13.5px}th{font-size:13px}.figures{grid-template-columns:1fr 1fr}.figures dd{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Stock Predictor</h1>
+<p class="soft">A test of whether predictions about penny stocks beat chance. No real trades, and not advice.</p>
+<label for="run">Prediction date</label>
+<select id="run"></select>
+<div id="page"></div>
+<noscript><p>This page needs JavaScript to show the data.</p></noscript>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const H = {day: "Next day", week: "Week", month: "Month", year: "Year"};
+const page = document.getElementById("page"), pick = document.getElementById("run");
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const known = v => typeof v === "number";
+const price = v => "$" + v.toFixed(v >= 0.01 ? 4 : 5);
+const pct = (v, d = 1) => (v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
+const plain = v => v == null ? "unknown" : esc(v);
+const today = v => v == null ? "unknown" : esc(v) + "†";
+const money = v => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
+const day = s => new Date(s + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
+const big = v => { if (v == null) return "unknown";
+  for (const [n, u] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (v >= n) return (v / n).toFixed(1) + u;
+  return v.toFixed(0); };
+let run, span = "day", open = new Set();
+
+function chart() {
+  const change = v => Math.log(v);
+  const ends = run.stocks.flatMap(s => [s[span + "_low"], s[span + "_high"], s.actual[span]]
+    .filter(known).map(v => change(v / s.close)));
+  const lo = Math.min(...ends, -0.05), hi = Math.max(...ends, 0.05);
+  const at = v => (change(v) - lo) / (hi - lo) * 100;
+  const all = [.01, .02, .05, .1, .2, .3, .5, .6, .7, .8, .9, .95, 1, 1.05, 1.1, 1.2, 1.4, 1.6, 2, 3, 5, 10, 20, 50];
+  const ticks = [1];
+  for (const t of all.sort((a, b) => Math.abs(Math.log(b)) - Math.abs(Math.log(a))))
+    if (at(t) >= 0 && at(t) <= 100 && ticks.every(k => Math.abs(at(k) - at(t)) > 21)) ticks.push(t);
+  const rows = run.stocks.map(s => {
+    const c = v => v / s.close, l = at(c(s[span + "_low"])), h = at(c(s[span + "_high"])), real = s.actual[span];
+    const said = `${H[span]}: predicted ${price(s[span + "_mid"])}, range ${price(s[span + "_low"])} to ${price(s[span + "_high"])}, actual ${known(real) ? price(real) : real}`;
+    return `<details data-t="${esc(s.ticker)}"${open.has(s.ticker) ? " open" : ""}><summary><div class="row"><div><b>${esc(s.ticker)}</b><small>${(s.odds * 100).toFixed(1)}% to double</small></div>
+      <div class="track" style="--zero:${at(1)}%" role="img" aria-label="${esc(said)}" title="${esc(said)}"><i style="left:${l}%;width:${h - l}%"></i><b class="m" style="left:${at(c(s[span + "_mid"]))}%"></b>${known(real) ? `<b class="r" style="left:${at(c(real))}%"></b>` : ""}</div></div></summary><div class="more">${more(s)}</div></details>`;
+  }).join("");
+  const labels = ticks.map(t => `<span style="left:${at(t)}%">${t === 1 ? "0%" : pct(t - 1, 0)}</span>`).join("");
+  return `<div class="axis"><div></div><div class="ticks">${labels}</div></div>${rows}`;
+}
+
+function more(s) {
+  const t = s.actual.trade, done = t && typeof t === "object";
+  const lines = Object.keys(H).map(h => { const a = s.actual[h], ok = known(a) && a >= s[h + "_low"] && a <= s[h + "_high"];
+    return `<tr><td>${H[h]}</td><td>${price(s[h + "_mid"])}</td><td>${price(s[h + "_low"])} to ${price(s[h + "_high"])}</td><td>${known(a) ? `${price(a)} ${ok ? "✓" : "✗"}` : esc(a)}</td></tr>`; }).join("");
+  const facts = [["Exchange", today(s.exchange)], ["Sector", today(s.sector)], ["Industry", today(s.industry)],
+    ["Market cap", s.market_cap == null ? "unknown" : "$" + big(s.market_cap)], ["Average volume", big(s.average_volume)],
+    ["Volume spike", s.volume_spike == null ? "unknown" : s.volume_spike.toFixed(1) + "x"],
+    ["Volatility", (s.volatility * 100).toFixed(0) + "% a day"], ["52-week range", `${price(s.low_52_weeks)} to ${price(s.high_52_weeks)}`],
+    ["Last reverse split", s.last_reverse_split == null ? "none found" : esc(s.last_reverse_split)],
+    ...(s.flags ? [["Watch out", esc(s.flags)]] : [])];
+  const result = done ? `<p>${t.at_close.hit ? "Doubled the next day." : "Did not double the next day."} Bought at the close: <b>${pct(t.at_close.net)}</b>. Bought at the next open: <b>${pct(t.at_open.net)}</b>.${t.traded ? "" : " It did not trade that day."}</p>` : `<p>Trade result: ${esc(t)}.</p>`;
+  return `<p><b>${today(s.name)}</b>, ${price(s.close)}</p>${result}<table><thead><tr><th>Period</th><th>Middle</th><th>Range</th><th>Actual</th></tr></thead><tbody>${lines}</tbody></table><dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+}
+
+function show() {
+  const t = run.total, n = run.stocks.length, o = run.checks.odds;
+  const blank = t.pending ? "pending" : "no data", some = !t.pending && t.count > 0;
+  const figures = [["Stocks doubled", some ? `${t.doubled} of ${t.count}` : blank],
+    ["Bought at the close", some ? pct(t.at_close) : blank], ["Bought at the next open", some ? pct(t.at_open) : blank]];
+  const seen = run.stocks.filter(s => known(s.actual[span]));
+  const inside = seen.filter(s => s.actual[span] >= s[span + "_low"] && s.actual[span] <= s[span + "_high"]).length;
+  const state = seen.length ? `${inside} of ${seen.length} actual prices landed inside the predicted range.` : `${H[span]} results are ${run.stocks.every(s => s.actual[span] === "pending") ? "pending" : "not available"}.`;
+  const held = Object.keys(H).filter(h => run.checks[h].held_before_widening != null).map(h => `${H[h].toLowerCase()} ${(run.checks[h].held_before_widening * 100).toFixed(0)}%`);
+  const out = Object.entries(run.left_out);
+  page.innerHTML = `
+    <p class="soft" style="margin-top:10px">Uses the ${day(run.close_date)} close${run.early ? ", because the market has not closed for that date yet" : run.asked !== run.close_date ? ", because the market was closed that day" : ""}. ${run.after_the_fact ? "Predicted later, using only data up to that close." : "Predicted before the next day's result was known."}</p>
+    <dl class="figures">${figures.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    ${some ? `<p class="soft" style="margin-top:10px">Average per stock after ${(D.cost * 100).toFixed(0)}% costs. On ${money(t.count * D.stake)}, that is ${money(t.at_close_money)} at the close or ${money(t.at_open_money)} at the open. Of all ${t.all_count} eligible stocks, ${t.all_doubled} doubled.</p>` : ""}
+    <h2>Predicted and actual prices</h2>
+    <p>Change from the chosen close, by ${day(run.targets[span])}. ${state} Tap a stock for details.</p>
+    <div class="tabs" role="group" aria-label="Period">${Object.keys(H).map(h => `<button id="tab-${h}" data-h="${h}" aria-pressed="${h === span}">${H[h]}</button>`).join("")}</div>
+    <div class="key"><span><i></i>Predicted range</span><span><i class="m"></i>Predicted middle</span>${seen.length ? '<span><i class="r"></i>Actual close</span>' : ""}</div>
+    ${chart()}
+    <p class="soft" style="margin-top:12px;font-size:14px">Ranked by the odds of touching +100% the next trading day. † marks a value from the day of the run, not the chosen date.</p>
+    ${out.length ? `<h2>Left out</h2><ul>${out.map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join("")}</ul>` : ""}
+    <h2>How far to trust this</h2>
+    <ul><li>${n} stocks on one day cannot show whether the model works.</li>
+    <li>It learned from ${o.rows.toLocaleString("en-US")} past days, of which ${o.doubled} doubled the next day.</li>
+    ${o.ranking == null ? "" : `<li>Its ranking scored ${o.ranking.toFixed(2)} on newer days it had not learned from. 0.50 is a coin flip and 1.00 is perfect.</li>`}
+    ${held.length ? `<li>Before widening, its ranges held on newer days this often: ${held.join(", ")}. The aim is ${(D.width * 100).toFixed(0)}%.</li>` : ""}
+    <li>Penny stock prices from ${esc(run.source)} can be wrong, and real orders may not fill at them.</li></ul>
+    <p class="soft" style="margin-top:24px;font-size:14px">Predicted ${esc(run.made_at)} New York time. Prices from ${esc(run.source)}.</p>`;
+  page.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { span = b.dataset.h; show(); document.getElementById(b.id).focus({preventScroll: true}); });
+  page.querySelectorAll("details").forEach(d => d.ontoggle = () => open[d.open ? "add" : "delete"](d.dataset.t));
+}
+
+pick.innerHTML = D.runs.map(r => `<option value="${esc(r.name)}">${day(r.asked)}${r.early ? " (early run)" : ""}${r.total.pending ? " - pending" : ""}</option>`).join("");
+const choose = name => { run = D.runs.find(r => r.name === name) || D.runs.find(r => !r.total.pending) || D.runs[0];
+  if (!run) { page.innerHTML = "<p>No predictions saved yet.</p>"; return; }
+  pick.value = run.name; open.clear(); show(); };
+pick.onchange = () => { location.hash = pick.value; };
+addEventListener("hashchange", () => choose(location.hash.slice(1)));
+choose(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

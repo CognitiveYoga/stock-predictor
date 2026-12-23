@@ -188,6 +188,7 @@ def write(name, table, info, actual, settings, root="."):
     lines = page(name, table, info, actual, settings, f"{name}.png")
     (folder / f"{name}.md").write_text("\n".join(lines) + "\n")
     total = summary(table, actual, info, settings)
+    info["actual"] = actual
     info["latest"] = {
         "picks": len(table),
         "doubled": "pending" if total["pending"] else f"{total['doubled']} of {total['count']}",
