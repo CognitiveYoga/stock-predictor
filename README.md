@@ -7,9 +7,12 @@ beat chance. No real trading, no broker.
 Version 1 is planned and waiting for approval. No code yet.
 
 ## Goal
-Give it one date. It picks the 10 US penny stocks most
-likely to double the next trading day. For past dates, it
-then shows what really happened, after trading costs.
+Give it one date. It ranks US penny stocks by their odds of
+doubling the next trading day. For past dates, it then shows
+what really happened, after trading costs.
+
+Version 1 is a first look using 10 fixed stocks. Searching the
+whole market for the best 10 comes later.
 
 ## Rules
 - Log each prediction before the result is known
@@ -29,33 +32,54 @@ then shows what really happened, after trading costs.
   the last trading day before it.
 
 ### Data
-- Prices and splits: yfinance, about one request a second,
-  cached so a stopped run can resume.
-- Ticker lists: FINRA's free daily volume files. They show
-  which stocks traded on a past date. yfinance has no such list.
-- EODHD: a commented-out loader for later. Its key will come
-  from the `EODHD_API_KEY` environment variable.
+- Each data source is its own small module with the same
+  interface, so sources can be added or swapped in settings.
+- Version 1 uses yfinance for prices, splits and company facts.
+  It goes slowly and caches downloads.
+- Paid sources read their key from their own environment
+  variable. EODHD is included as a commented-out example, using
+  `EODHD_API_KEY`.
 - If Yahoo is blocked, stop and say so. A Colab notebook runs
   the same code.
 
 ### Stocks
-- Price from $0.001 to $0.10 on the chosen date.
-- Undo later splits first, to get the price people really paid.
-- Average at least $10,000 traded a day over 20 trading days.
-- Must have traded on the chosen date.
-- Common shares only, including foreign companies that trade
-  in the US. No funds, warrants, units or preferred shares.
+Ten US-based companies, all trading over the counter. Each was
+under a dime and traded over $10,000 a day on average in
+December 2025.
+
+| Ticker | Company | Close 2025-12-24 |
+|---|---|---|
+| HYSR | SunHydrogen | $0.0290 |
+| AABB | Asia Broadband | $0.0184 |
+| AITX | Artificial Intelligence Technology Solutions | $0.0800 |
+| CYBL | Cyberlux | $0.0018 |
+| RITE | MineralRite | $0.0091 |
+| MVCO | Metavesco | $0.00135 |
+| CRCW | The Crypto Company | $0.0030 |
+| NXGB | NxGen Brands | $0.0015 |
+| BCDS | BLAQclouds | $0.0027 |
+| STEK | Stemtech | $0.0011 |
+
+They were chosen by trading activity up to 2025-12-23, not by
+what happened afterwards. The list is a setting.
+
+On each chosen date, a stock is used only if it:
+- was priced from $0.001 to $0.10, after undoing later splits
+- averaged at least $10,000 traded a day over 20 trading days
+- traded that day
+
+A run can therefore show fewer than 10.
 
 ### Model
 - Gradient boosted trees (scikit-learn), up to 5 years of history.
-- Train on stocks that were in the price range at that time.
+- Train on the 10 stocks' own past days in the price range.
 - Train only on outcomes known by the chosen date. The one-year
   model therefore learns from starting days at least a year earlier.
 - Predict a middle price and a low-high range for the next day,
   week, month and year. The range should hold 8 times in 10.
 - Predict the odds of touching +100% the next trading day.
   Check those odds against later data that is still before the
-  chosen date. Rank by them and pick the top 10.
+  chosen date. Rank the stocks by them.
 
 ### Trade rule
 - Buy at the chosen date's close.
@@ -82,13 +106,14 @@ Each page has:
   that are today's, not the chosen date's, are marked.
 - One chart of the 10. Past dates show predicted against actual.
 - Past dates: profit or loss, how many of the 10 doubled, and
-  how many of all eligible stocks doubled
+  how many of all eligible stocks doubled. In version 1
+  these are the same stocks.
 - "Pending" for any period that has not finished
-- How many tickers Yahoo had no prices for
+- Any stock left out, and why
 
 ### Settings
-Price limits, minimum dollar volume, trading cost, years of
-history, number of picks and request speed.
+Stock list, data source, price limits, minimum dollar volume,
+trading cost, years of history, number of picks and request speed.
 
 ### Tests
 - Replace all prices after the chosen date with nonsense:
@@ -102,7 +127,8 @@ history, number of picks and request speed.
 
 ### Files
 - `predict.py`: run it with a date
-- `stockpredictor/`: settings, data, splits, features, model,
+- `stockpredictor/sources/`: one file per data source
+- `stockpredictor/`: settings, splits, features, model,
   trade rule and report
 - `tests/`
 - `colab.ipynb`
@@ -115,19 +141,24 @@ history, number of picks and request speed.
    close. Run earlier, it uses the latest close and says so.
 
 ## Known limits
-- Yahoo drops many dead and renamed tickers. In a small check it
-  had no prices for 4 of 25 from December 2025 and 6 of 20 from
-  December 2020. This can make results look better than reality.
+- Ten stocks are too few to train a reliable model. They hold
+  about 7,300 past days in the price range and 83 next-day
+  doublings, 40 of them from CRCW alone. Treat the odds as a
+  demo.
+- All 10 still have Yahoo prices today. Leaving out dead stocks
+  can make results look better than reality.
 - Yahoo's penny stock prices can be wrong or out of date. Odd
   ones are flagged, not hidden.
 - Real orders may not fill at these prices.
-- One day of 10 picks cannot show that the model works.
+- One day of 10 stocks cannot show that the model works.
 
 ## Pass mark
 To be set before the long test starts.
 
 ## Roadmap
 - [ ] Version 1, as planned above
+- [ ] Search the whole market for the best 10
+- [ ] More data sources, including paid ones
 - [ ] Compare with random picks and an index fund
 - [ ] Dead and renamed stocks, using EODHD
 - [ ] Long test on many past dates
