@@ -51,7 +51,6 @@ December 2025.
 |---|---|---|
 | HYSR | SunHydrogen | $0.0290 |
 | AABB | Asia Broadband | $0.0184 |
-| AITX | Artificial Intelligence Technology Solutions | $0.0800 |
 | CYBL | Cyberlux | $0.0018 |
 | RITE | MineralRite | $0.0091 |
 | MVCO | Metavesco | $0.00135 |
@@ -59,6 +58,7 @@ December 2025.
 | NXGB | NxGen Brands | $0.0015 |
 | BCDS | BLAQclouds | $0.0027 |
 | STEK | Stemtech | $0.0011 |
+| AIBT | Aibotics | $0.0017 |
 
 They were chosen by trading activity up to 2025-12-23, not by
 what happened afterwards. The list is a setting.
@@ -68,7 +68,9 @@ On each chosen date, a stock is used only if it:
 - averaged at least $10,000 traded a day over 20 trading days
 - traded that day
 
-A run can therefore show fewer than 10.
+A run can therefore show fewer than 10. All 10 pass on
+2025-12-22 and 2025-12-24. Only AABB, NXGB, BCDS and AIBT
+pass on 2026-12-22, going by Yahoo's data on 2026-12-23.
 
 ### Model
 - Gradient boosted trees (scikit-learn), up to 5 years of history.
@@ -123,7 +125,8 @@ trading cost, years of history, number of picks and request speed.
   predictions must not change.
 - Trade rule: target hit, target missed, bought at the open,
   costs, a split overnight, and no trading the next day.
-- Dates: holidays, weekends, future dates and pending periods.
+- Dates: holidays, weekends, future dates, pending periods and
+  missing prices.
 
 ### Files
 - `predict.py`: run it with a date
@@ -134,21 +137,33 @@ trading cost, years of history, number of picks and request speed.
 - `colab.ipynb`
 
 ### First runs
-1. 2025-12-25: uses the 2025-12-24 close, compared with
-   2025-12-26. The one-year result is pending until the
-   2026-12-24 close.
-2. 2026-12-25: uses the 2026-12-24 close, so run it after that
-   close. Run earlier, it uses the latest close and says so.
+Each run predicts the next day, week, month and year.
+
+| Date asked for | Close used | Next day | One year |
+|---|---|---|---|
+| 2025-12-22 | 2025-12-22 | 2025-12-23 | 2026-12-22 |
+| 2025-12-25 | 2025-12-24 | 2025-12-26 | 2026-12-24 |
+| 2026-12-22 | 2026-12-22 | 2026-12-23 | pending |
+| 2026-12-25 | 2026-12-24 | pending | pending |
+
+- 2025-12-22 is the main check, because all four periods have
+  finished.
+- Run 2026-12-25 after the 2026-12-24 close. Run earlier, it
+  uses the latest close and says so.
+- If Yahoo has no price for a result date, show "no data". Never
+  borrow a price from another day.
 
 ## Known limits
 - Ten stocks are too few to train a reliable model. They hold
-  about 7,300 past days in the price range and 83 next-day
+  about 8,000 past days in the price range and 98 next-day
   doublings, 40 of them from CRCW alone. Treat the odds as a
   demo.
 - All 10 still have Yahoo prices today. Leaving out dead stocks
   can make results look better than reality.
 - Yahoo's penny stock prices can be wrong or out of date. Odd
   ones are flagged, not hidden.
+- Yahoo has gaps. On 2026-12-23 it had no 2026-12-22 price for
+  HYSR or CRCW.
 - Real orders may not fill at these prices.
 - One day of 10 stocks cannot show that the model works.
 
