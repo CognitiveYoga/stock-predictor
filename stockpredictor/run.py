@@ -1,5 +1,6 @@
 """One run: choose the close, predict, save, then compare if results exist."""
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,13 @@ from .model import Model
 from .sources import SourceBlocked
 from .splits import in_terms_of, known_on
 from .trade import trade
+
+
+class NoneQualify(ValueError):
+    def __init__(self, date, left_out):
+        super().__init__(f"No stock on the list qualifies on {date:%Y-%m-%d}: {left_out}")
+        self.left_out = left_out
+
 
 UNFINISHED = ["Open", "High", "Low", "Close", "Volume"]
 
@@ -31,6 +39,11 @@ def load(source, settings, tickers, close_date, done, today):
     if all(h["Close"].isna().all() for h in histories.values()):
         raise SourceBlocked(f"{source.name} returned no prices for any stock.")
     return histories
+
+
+def any_price(settings):
+    """A stock you typed in is used whatever it costs and however little it trades."""
+    return replace(settings, min_price=0.0, max_price=float("inf"), min_dollar_volume=0.0)
 
 
 def why_not(view, date, settings):
@@ -63,6 +76,8 @@ def tags(source, ticker, view, date, settings):
     quiet, gaps = int((recent["Volume"] == 0).sum()), int(recent["Close"].isna().sum())
     if quiet:
         flags.append(f"no trades on {quiet} of last {n} days")
+    if dollar_volume(view, n).iloc[-1] < settings.min_dollar_volume:
+        flags.append(f"trades under ${settings.min_dollar_volume:,.0f} a day")
     if gaps:
         flags.append(f"{gaps} of last {n} days missing")
     if last["Raw"] < 0.002:
@@ -83,14 +98,23 @@ def tags(source, ticker, view, date, settings):
 
 
 def predict(source, settings, close_date, histories):
-    """Pick and predict from the chosen date's view alone."""
+    """Pick and predict from the chosen date's view alone.
+
+    With settings.only, that one stock is predicted and the list is only learned from.
+    """
     views = {t: known_on(h, close_date) for t, h in histories.items()}
-    left_out = {t: why_not(v, close_date, settings) for t, v in views.items()}
+    one = settings.only
+    if one:
+        left_out = {one: why_not(views[one], close_date, any_price(settings))}
+    else:
+        left_out = {t: why_not(v, close_date, settings) for t, v in views.items()}
     eligible = [t for t, why in left_out.items() if why is None]
     if not eligible:
-        raise ValueError(f"No stock on the list qualifies on {close_date:%Y-%m-%d}: {left_out}")
-    model = Model(settings, close_date).fit(
-        training_table({t: v for t, v in views.items() if len(v)}, settings))
+        raise NoneQualify(close_date, left_out)
+    parts = [training_table({t: v}, any_price(settings) if t == one else settings)
+             for t, v in views.items() if len(v)]
+    past = pd.concat(parts).sort_values(["date", "ticker"], kind="stable").reset_index(drop=True)
+    model = Model(settings, close_date).fit(past)
     today = pd.concat([features(views[t], settings.average_days).iloc[[-1]] for t in eligible])
     today.index = eligible
     table = model.predict(today)
@@ -146,7 +170,8 @@ def run(asked, source, settings, now=None):
         info = json.loads(info_file.read_text())
         histories = load(source, settings, info["eligible"], close_date, done, today)
     else:
-        histories = load(source, settings, settings.tickers, close_date, done, today)
+        wanted = dict.fromkeys(settings.tickers + ((settings.only,) if settings.only else ()))
+        histories = load(source, settings, wanted, close_date, done, today)
         table, info = predict(source, settings, close_date, histories)
         info.update(asked=f"{asked:%Y-%m-%d}", close_date=f"{close_date:%Y-%m-%d}", early=early,
                     made_at=now.isoformat(timespec="seconds"), source=source.name,

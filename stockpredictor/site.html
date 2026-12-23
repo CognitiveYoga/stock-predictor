@@ -1,153 +1,333 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>Stock Predictor</title>
+<meta name="description" content="Tests whether stock predictions beat chance. No real trades.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23e39a6c'/%3E%3Cpath d='M12 25l6-8 5 4 6-9' fill='none' stroke='%236d3014' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--soft:light-dark(#666,#a6a6a6);--line:light-dark(#e2e2e2,#383838);--fill:light-dark(#f4f4f4,#242424);--range:light-dark(#9dc8f7,#1757ac);--mid:light-dark(#257de0,#6aabf1);--real:light-dark(#f47230,#e76624)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:900px;margin:auto;padding:24px 16px 56px}
-h1{font-size:32px;line-height:1.1;margin:0 0 4px}
-h2{font-size:21px;line-height:1.25;margin:36px 0 6px}
-p{margin:0 0 10px;max-width:68ch}.soft{color:var(--soft)}
-label{display:block;font-weight:600;margin:22px 0 6px}
-select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:8px;padding:10px 12px;min-height:44px;width:100%;max-width:340px}
-.figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 24px;margin:22px 0 0;padding:18px 0;border-block:1px solid var(--line)}
-.figures dt{color:var(--soft);font-size:14px}.figures dd{margin:0;font-size:29px;font-weight:700;line-height:1.2}
-.tabs{display:flex;gap:6px;margin:14px 0}
-.tabs button{flex:1;max-width:120px;font:inherit;color:inherit;min-height:44px;background:var(--fill);border:1px solid transparent;border-radius:8px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
-.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin-bottom:10px}
-.key span{display:inline-flex;align-items:center;gap:7px}
-.key i{width:22px;height:10px;background:var(--range)}.key .m{width:12px;height:12px;border-radius:50%;background:var(--mid)}.key .r{width:11px;height:11px;transform:rotate(45deg);background:var(--real)}
-.row,.axis{display:grid;grid-template-columns:104px 1fr 16px;gap:12px;align-items:center}
-details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
-summary{list-style:none;cursor:pointer;padding:9px 0}summary::-webkit-details-marker{display:none}
-summary b{display:block;line-height:1.25}summary small{white-space:nowrap;color:var(--soft);font-size:13px}
-summary .row::after{content:"+";color:var(--soft);text-align:right}details[open] summary .row::after{content:"\2013"}
-.track,.ticks{position:relative;height:26px;margin:0 9px}
-.track::before{content:"";position:absolute;inset:-14px auto -14px var(--zero);border-left:1px solid var(--soft)}
-.track i,.track b{position:absolute;top:50%}
-.track i{height:11px;margin-top:-5px;background:var(--range)}
-.track .m,.track .r{width:14px;height:14px;margin:-7px;border:2px solid var(--bg);background:var(--mid);border-radius:50%}
-.track .r{background:var(--real);border-radius:0;transform:rotate(45deg)}
-.ticks span{position:absolute;transform:translateX(-50%);font-size:13px;color:var(--soft);white-space:nowrap}
-.more{padding:2px 0 18px}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 14px}
-th,td{text-align:left;padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
-th{font-weight:600;color:var(--soft);font-size:14px}
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 20px;margin:0}
-.facts dt{color:var(--soft);font-size:13px}.facts dd{margin:0}
-ul{padding-left:20px;margin:6px 0;max-width:72ch}li{margin:5px 0}
-@media(max-width:480px){.row,.axis{grid-template-columns:92px 1fr 12px;gap:8px}.facts{grid-template-columns:1fr 1fr}.tabs button{padding:0 2px;font-size:15px;white-space:nowrap}table{font-size:13.5px}th{font-size:13px}.figures{grid-template-columns:1fr 1fr}.figures dd{font-size:25px}}
+:root { --ink:#0d2b28; --soft:#47635f; --green:#0e4a43; --deep:#0a3a34; --pale:#eef7f3; --mist:#eef5f2; --dim:#c3ddd6; --copper:#e39a6c; --rust:#9a4319; --peach:#f3c3a2; --band:#a9d6ca; --gut:clamp(16px,4vw,56px); }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:#fff }
+h1,h2,p,dl,dd { margin:0 }
+h1,.big { font-size:36px; line-height:1.08; font-weight:740; font-stretch:112%; text-wrap:balance }
+h2 { font-size:24px; line-height:1.2; font-weight:700 }
+button,input,select { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:3px solid #f0a878; outline-offset:2px }
+.wrap { max-width:1240px; margin:0 auto }
+.row { display:flex; flex-wrap:wrap; gap:8px }
+.soft { color:var(--soft) } .small { font-size:14px } .num { font-variant-numeric:tabular-nums }
+.said { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+header { background:var(--deep); color:var(--pale); padding:16px var(--gut) 0 }
+header .wrap { display:flex; flex-direction:column; gap:14px }
+.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 40px }
+.logo { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; font-stretch:112% }
+.add { flex:0 1 460px; min-width:0; display:flex; gap:8px }
+.field { font-size:16px; min-height:46px; width:100%; min-width:0; padding:0 12px; border:1px solid #5f7b76; border-radius:8px; background:#fff; color:var(--ink) }
+.go { font-weight:700; min-height:46px; padding:0 20px; border:0; border-radius:8px; background:var(--green); color:#fff; white-space:nowrap; text-decoration:none; display:inline-flex; align-items:center; justify-content:center }
+.go.hot { background:var(--copper); color:#2a1206 }
+.chips { align-items:center }
+.chip { display:inline-flex; align-items:center; border-radius:8px; background:#1b5f55 }
+.chip.on { background:#a9552b }
+.chip button { border:0; background:none; min-height:44px; font-weight:700; font-size:15px; padding:0 2px 0 12px }
+.chip .x { min-width:34px; padding:0; font-weight:400; color:#cfe5df }
+#note { color:#f7cdb0; font-size:15px }
+#note:empty { display:none }
+#note .row { margin-top:8px }
+#note button { min-height:44px; padding:0 14px; border:1px solid #f7cdb0; border-radius:8px; background:none; font-weight:700 }
+nav { display:flex; gap:4px; margin:0 -8px; overflow-x:auto }
+nav button { font-weight:700; min-height:48px; white-space:nowrap; padding:0 clamp(10px,2vw,24px); border:0; border-radius:10px 10px 0 0; background:none }
+nav button[aria-current] { background:var(--tab); color:var(--tabink) }
+.pill { font-size:15px; font-weight:600; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid var(--green); background:none }
+.pill[aria-pressed=true] { background:var(--green); color:#fff }
+.dark .pill { border-color:#6fa79c }
+.dark .pill[aria-pressed=true] { background:var(--pale); color:var(--ink) }
+select.pill { padding:0 12px; max-width:100% } .dark select.pill { background:var(--green) }
+.dark { background:var(--green); color:var(--pale); padding:24px var(--gut) 40px }
+.dark .wrap { display:flex; flex-direction:column; gap:28px }
+.dark .dimmer { color:#d3e8e2 }
+.cols { display:flex; flex-wrap:wrap; gap:28px 56px; align-items:flex-start }
+.lead { flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:16px }
+.lead h1 { font-size:clamp(36px,4.6vw,58px); line-height:1.04; font-weight:760; letter-spacing:-.01em }
+.figs { display:flex; flex-wrap:wrap; gap:14px 36px }
+.figs b { display:block; font-size:32px; line-height:1.1; font-weight:740; font-stretch:112%; font-variant-numeric:tabular-nums }
+.figs span { font-size:15px }
+.board { flex:2 1 480px; min-width:0; background:var(--deep); border-radius:14px; padding:16px clamp(10px,2vw,24px) 14px }
+.lane { display:grid; grid-template-columns:78px minmax(0,1fr) 64px; gap:10px; align-items:center; width:100% }
+.lanehead { font-size:13px; color:var(--dim); padding-bottom:6px; align-items:end }
+button.lane { text-align:left; border:0; border-radius:9px; padding:2px 0; min-height:46px; background:none }
+button.lane:hover { background:#12524a }
+.lane .who { padding-left:8px; line-height:1.15; font-size:13px; color:var(--dim) }
+.lane .who b { display:block; font-size:15px; color:var(--pale) }
+.lane .net { padding-right:6px; text-align:right; font-size:15px; font-weight:650; font-variant-numeric:tabular-nums }
+.track { position:relative; height:38px; margin:0 19px 0 8px }
+.track > * { position:absolute }
+.track .rail { left:0; right:0; top:18px; height:2px; background:#2f7167 }
+.track .from { left:8%; top:9px; height:20px; width:2px; background:#9cc7bc }
+.track .slot { left:100%; top:3px; width:32px; height:32px; margin-left:-16px; border:2px dashed #9cc7bc; border-radius:50% }
+.track svg { top:1px; margin-left:-18px }
+.peach { background:var(--peach); padding:40px var(--gut) }
+.plain { padding:32px var(--gut) 48px }
+.bar { height:22px; margin-top:4px; border-radius:4px; background:#e7a981 } .bar i { display:block; height:22px; border-radius:4px }
+.between { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 16px }
+.chartbox { background:var(--mist); border-radius:14px; padding:16px clamp(10px,2vw,24px) 14px }
+.plot { position:relative; height:clamp(260px,36vw,420px); margin-right:70px }
+.plot svg { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y }
+.plot path { fill:none; vector-effect:non-scaling-stroke; stroke-linejoin:round }
+.plot > span { position:absolute; pointer-events:none }
+.plot .y { left:calc(100% + 8px); transform:translateY(-50%); font-size:13px; color:var(--soft); font-variant-numeric:tabular-nums }
+.plot .tag { padding:1px 8px; border-radius:10px; border:2px solid var(--mist); font-size:13px; font-weight:700; color:#fff }
+.plot .dot { width:14px; height:14px; margin:-7px; border-radius:50%; border:2px solid #fff; background:var(--ink) }
+.xs { position:relative; height:24px; margin:6px 70px 0 0; font-size:13px; color:var(--soft) } .xs span { position:absolute; white-space:nowrap }
+.key { display:inline-flex; align-items:center; gap:7px } .key i { width:22px; height:3px }
+.facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; font-size:15px } .facts dt { color:var(--soft); font-size:14px } .facts dd { font-weight:600 }
+.span { position:relative; height:34px; background:var(--mist); border-radius:6px; margin:6px 0 } .span i { position:absolute }
+form.trade { flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:14px }
+form.trade label { font-weight:600 } .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.scroll { overflow-x:auto }
+table { width:100%; border-collapse:collapse; font-size:15px; font-variant-numeric:tabular-nums }
+th,td { padding:12px 10px; text-align:right; border-bottom:1px solid #d3e2dd } thead th { font-size:14px; color:var(--soft); border-bottom:2px solid var(--green) }
+.l { text-align:left } td button,th button { border:0; background:none; min-height:44px; padding:0; font-weight:700; color:var(--green); text-decoration:underline }
+.stack { display:flex; flex-direction:column; gap:16px }
+footer { background:var(--deep); color:#d3e8e2; padding:24px var(--gut); font-size:15px }
 </style>
 </head>
 <body>
-<main>
-<h1>Stock Predictor</h1>
-<p class="soft">A test of whether predictions about penny stocks beat chance. No real trades, and not advice.</p>
-<label for="run">Prediction date</label>
-<select id="run"></select>
-<div id="page"></div>
-<noscript><p>This page needs JavaScript to show the data.</p></noscript>
-</main>
+<header><div class="wrap">
+<div class="top">
+<div class="logo"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#a9552b"/><circle cx="20" cy="19" r="17.5" fill="#e39a6c"/><circle cx="20" cy="19" r="13" fill="none" stroke="#a9552b" stroke-width="1.6"/><path d="M14 23l5-6 4 3 5-7" fill="none" stroke="#6d3014" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Stock Predictor</div>
+<form class="add" id="add"><label class="said" for="symbol">Stock symbol</label>
+<input class="field" id="symbol" list="known" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="Any US stock symbol"><datalist id="known"></datalist>
+<button class="go hot">Add and run</button></form>
+</div>
+<div class="row chips" id="chips"></div>
+<div id="note" role="status"></div>
+<nav id="nav" aria-label="Pages"></nav>
+</div></header>
+<main id="main"></main>
+<footer><div class="wrap between"><span id="updated"></span><span>A test, not advice. It never places an order.</span></div></footer>
 <script id="data" type="application/json">__DATA__</script>
 <script>
-{
+"use strict";
 const D = JSON.parse(document.getElementById("data").textContent);
-const H = {day: "Next day", week: "Week", month: "Month", year: "Year"};
-const page = document.getElementById("page"), pick = document.getElementById("run");
-const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const known = v => typeof v === "number";
-const price = v => "$" + v.toFixed(v >= 0.01 ? 4 : 5);
-const pct = (v, d = 1) => (v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
-const plain = v => v == null ? "unknown" : esc(v);
-const today = v => v == null ? "unknown" : esc(v) + "†";
-const money = v => (v < 0 ? "-$" : "$") + Math.abs(v).toFixed(2);
-const day = s => new Date(s + "T12:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
-const big = v => { if (v == null) return "unknown";
-  for (const [n, u] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (v >= n) return (v / n).toFixed(1) + u;
-  return v.toFixed(0); };
-let run, span = "day", open = new Set();
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const num = (v) => typeof v === "number" && isFinite(v);
+const MINUS = "\u2212";
+const usd = (v) => "$" + (v >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v.toFixed(v >= 1 ? 2 : v >= 0.01 ? 4 : v >= 0.0001 ? 5 : 6));
+const cash = (v) => (v < -0.004 ? MINUS : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const plus = (v) => (v > 0.004 ? "+" : "") + cash(v);
+const pct = (v) => { const n = Math.abs(v * 100).toFixed(1); return (n === "0.0" ? "" : v > 0 ? "+" : MINUS) + n + "%"; };
+const odds = (v) => v < 0.0005 ? "under 0.1%" : (v * 100).toFixed(1) + "%";
+const big = (v) => !num(v) ? "unknown" : v >= 1e12 ? (v / 1e12).toFixed(1) + " trillion" : v >= 1e9 ? (v / 1e9).toFixed(1) + " billion" : v >= 1e6 ? (v / 1e6).toFixed(1) + " million" : Math.round(v).toLocaleString("en-US");
+const MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const day = (s) => { const [y, m, d] = s.split("-"); return MON[m - 1] + " " + Number(d) + ", " + y; };
+const ms = (s) => Date.parse(s + "T00:00:00Z"), iso = (t) => new Date(t).toISOString().slice(0, 10), DAY = 864e5;
+const H = ["day", "week", "month", "year"], HNAME = { day: "Next day", week: "One week", month: "One month", year: "One year" };
+const why = (t) => t.replace(/^price ([\d.e-]+) is outside the limits$/, "its price, $$$1, was outside the list's limits").replace("no price from the data source for that day", "Yahoo has no price for that day").replace("no prices from the data source", "Yahoo has no prices up to that day");
 
-function chart() {
-  const change = v => Math.log(v);
-  const ends = run.stocks.flatMap(s => [s[span + "_low"], s[span + "_high"], s.actual[span]]
-    .filter(known).map(v => change(v / s.close)));
-  const lo = Math.min(...ends, -0.05), hi = Math.max(...ends, 0.05);
-  const at = v => (change(v) - lo) / (hi - lo) * 100;
-  const all = [.01, .02, .05, .1, .2, .3, .5, .6, .7, .8, .9, .95, 1, 1.05, 1.1, 1.2, 1.4, 1.6, 2, 3, 5, 10, 20, 50];
-  const ticks = [1];
-  for (const t of all.sort((a, b) => Math.abs(Math.log(b)) - Math.abs(Math.log(a))))
-    if (at(t) >= 0 && at(t) <= 100 && ticks.every(k => Math.abs(at(k) - at(t)) > 21)) ticks.push(t);
-  const rows = run.stocks.map(s => {
-    const c = v => v / s.close, l = at(c(s[span + "_low"])), h = at(c(s[span + "_high"])), real = s.actual[span];
-    const said = `${H[span]}: predicted ${price(s[span + "_mid"])}, range ${price(s[span + "_low"])} to ${price(s[span + "_high"])}, actual ${known(real) ? price(real) : real}`;
-    return `<details data-t="${esc(s.ticker)}"${open.has(s.ticker) ? " open" : ""}><summary><div class="row"><div><b>${esc(s.ticker)}</b><small>${(s.odds * 100).toFixed(1)}% to double</small></div>
-      <div class="track" style="--zero:${at(1)}%" role="img" aria-label="${esc(said)}" title="${esc(said)}"><i style="left:${l}%;width:${h - l}%"></i><b class="m" style="left:${at(c(s[span + "_mid"]))}%"></b>${known(real) ? `<b class="r" style="left:${at(c(real))}%"></b>` : ""}</div></div></summary><div class="more">${more(s)}</div></details>`;
-  }).join("");
-  const labels = ticks.map(t => `<span style="left:${at(t)}%">${t === 1 ? "0%" : pct(t - 1, 0)}</span>`).join("");
-  return `<div class="axis"><div></div><div class="ticks">${labels}</div></div>${rows}`;
+// This browser remembers the slots and trades. Nothing is sent anywhere.
+const keep = { get(k, other) { try { return JSON.parse(localStorage.getItem("stockpredictor." + k)) ?? other; } catch { return other; } },
+  set(k, v) { try { localStorage.setItem("stockpredictor." + k, JSON.stringify(v)); } catch { /* private window: works until closed */ } } };
+const has = (t) => Object.hasOwn(D.stocks, t);
+let slots = keep.get("slots", D.list); slots = (Array.isArray(slots) ? slots : D.list).filter(has).slice(0, D.slots); if (!slots.length) slots = D.list.filter(has);
+let trades = keep.get("trades", []); trades = Array.isArray(trades) ? trades : [];
+let waiting = keep.get("waiting", []); waiting = Array.isArray(waiting) ? waiting : [];
+const S = { page: "picks", run: 0, stock: slots[0], zoom: "year", side: "Buy", sym: slots[0], shares: "", price: "", date: "", tnote: "" };
+
+// New shares for each share held on that day, so old and new prices can be compared.
+const since = (t, d) => D.stocks[t].splits.reduce((a, [on, r]) => on > d ? a * r : a, 1);
+const latest = (t) => { const s = D.stocks[t]; let i = s.close.length - 1; while (i >= 0 && s.close[i] === null) i--; return { v: s.close[i], d: s.days[i] }; };
+const nameOf = (t) => D.stocks[t].name || t;
+const inRun = (run, t) => run.stocks.find((s) => s.ticker === t);
+const absent = (run, t) => why(run.left_out[t] || D.stocks[t].missed[run.close_date] || "it was not on the website yet");
+const net = (s) => typeof s.actual.trade === "object" ? s.actual.trade.at_close.net : null;
+const netOpen = (s) => s.actual.trade.at_open.net;
+const climb = (s) => num(s.actual.next_high) ? s.actual.next_high / s.close - 1 : null;
+
+const runButtons = () => {
+  const label = (r) => (r.after_the_fact ? "Past test: " : "Live prediction: ") + day(r.asked);
+  const lastLive = D.runs.map((r) => !r.after_the_fact).lastIndexOf(true);
+  const older = D.runs.map((r, i) => i).filter((i) => !D.runs[i].after_the_fact && i !== lastLive).reverse();
+  return `<div class="row" role="group" aria-label="Prediction">` + D.runs.map((r, i) => older.includes(i) ? "" :
+    `<button class="pill" data-do="run:${i}" aria-pressed="${i === S.run}">${label(r)}</button>`).join("") +
+    (older.length ? `<select class="pill" data-pick="run" aria-label="Earlier live predictions"><option value="">Earlier live predictions</option>${older.map((i) => `<option value="${i}"${i === S.run ? " selected" : ""}>${day(D.runs[i].asked)}</option>`).join("")}</select>` : "") + `</div>`;
+};
+
+function picksPage() {
+  const run = D.runs[S.run], picks = run.stocks.filter((s) => slots.includes(s.ticker)), n = picks.length;
+  const done = picks.filter((s) => net(s) !== null), k = done.length, only = n === 1 ? picks[0].ticker : "";
+  const pending = picks.some((s) => s.actual.trade === "pending");
+  const next = day(run.targets.day), out = slots.filter((t) => !inRun(run, t));
+  const mean = (f) => done.reduce((a, s) => a + f(s), 0) / k;
+  const doubled = done.filter((s) => s.actual.trade.at_close.hit).length;
+  const best = done.length ? done.reduce((a, b) => climb(b) > climb(a) ? b : a) : null;
+  let head, story, figs = "", moneyHead = "No result yet", moneyText = `This will show what $${D.stake} in each stock turned into, after ${D.cost * 100}% costs.`, bars = "";
+  if (!n) { head = slots.length === 1 ? `No prediction for ${slots[0]}` : "No predictions for these stocks"; story = "None of your stocks could be used on this date. The reasons are below."; }
+  else if (k) {
+    head = k === 1 ? `${done[0].ticker} ${doubled ? "doubled" : "did not double"}` : doubled ? `${doubled} of the ${k} doubled` : `None of the ${k} doubled`;
+    story = k === 1 ? `On ${next}, ` + (climb(best) > 0 ? `it climbed as much as ${pct(climb(best)).slice(1)}.` : "it never rose above the price paid.")
+      : `Each penny shows how far a stock climbed on ${next}. ` + (climb(best) > 0 ? `${best.ticker} went furthest, up ${pct(climb(best)).slice(1)} at its high.` : "None rose above the price paid.");
+    const c = mean(net), o = mean(netOpen), put = k * D.stake;
+    figs = `<div><b>${pct(c)}</b><span>bought at the close</span></div><div><b>${pct(o)}</b><span>bought at the next open</span></div>`;
+    moneyHead = `$${put.toLocaleString("en-US")} became $${Math.round(put * (1 + c)).toLocaleString("en-US")}`;
+    moneyText = `That is $${D.stake} in ${k === 1 ? done[0].ticker : `each of the ${k} stocks`}, bought at the close and sold the next day, after ${D.cost * 100}% costs.`;
+    const top = Math.max(1, 1 + c, 1 + o);
+    bars = [["Start", 1, "var(--green)"], ["Bought at the close", 1 + c, "var(--rust)"], ["Bought at the next open", 1 + o, "var(--rust)"]].map(([w, v, col]) =>
+      `<div><div class="between"><span>${w}</span><b class="num">${cash(put * v)}</b></div><div class="bar"><i style="width:${v / top * 100}%;background:${col}"></i></div></div>`).join("");
+  } else {
+    head = pending ? (only ? `${only} is waiting for the close` : `${n} stocks, waiting for the close`) : "No next-day prices";
+    story = pending ? `Saved before the result was known. The pennies move after the ${next} close.` : `Yahoo has no prices for these stocks on ${next}.`;
+    figs = `<div><b>${odds(picks[0].odds)}</b><span>best odds of doubling, ${picks[0].ticker}</span></div>`;
+  }
+  const lanes = picks.map((s) => { const r = net(s), up = r === null || r > 0, c = climb(s), at = 8 + Math.max(-1 / 11.5, Math.min(1, c ?? 0)) * 92;
+    const [face, rim, mark] = up ? ["#e39a6c", "#a9552b", "#6d3014"] : ["#a8806a", "#63463a", "#3b261d"];
+    const res = r !== null ? pct(r) : s.actual.trade === "pending" ? "waiting" : "no data";
+    return `<button class="lane" data-do="open:${s.ticker}"><span class="said">Open the chart for </span><span class="who"><b>${s.ticker}</b>${odds(s.odds)}</span><span class="track"><span class="rail"></span><span class="from"></span><span class="slot"></span><svg style="left:${at}%" width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="18.5" fill="${rim}"/><circle cx="20" cy="19" r="18" fill="${face}"/><circle cx="20" cy="19" r="13.6" fill="none" stroke="${rim}" stroke-width="1.5"/><text x="20" y="24.5" text-anchor="middle" font-size="15" font-weight="800" fill="${mark}">1¢</text></svg></span><span class="net">${res}</span></button>`; }).join("");
+  const L = run.learned;
+  return `<section class="dark"><div class="wrap">${runButtons()}<div class="cols"><div class="lead"><h1>${head}</h1><p class="dimmer" style="font-size:18px">${story}</p><div class="figs dimmer">${figs}</div>
+${out.length ? `<div class="dimmer" style="font-size:15px"><b>Not predicted</b>${out.map((t) => `<div>${t}: ${esc(absent(run, t))}</div>`).join("")}</div>` : ""}</div>
+${n ? `<div class="board"><div class="lane lanehead"><span>Odds</span><span class="between" style="flex-wrap:nowrap"><span>Bought here</span><span>Doubles here</span></span><span style="text-align:right">Result</span></div>${lanes}<p class="small" style="margin-top:10px;color:var(--dim)">${k ? `Bright pennies made money after ${D.cost * 100}% costs. Dull ones lost. ` : ""}Tap a penny for its chart.</p></div>` : ""}</div></div></section>
+<section class="peach"><div class="wrap cols" style="align-items:center"><div style="flex:1 1 300px"><h2 class="big">${moneyHead}</h2><p style="margin-top:12px;max-width:34em">${moneyText}</p></div>${bars ? `<div class="stack" style="flex:2 1 440px;min-width:0">${bars}</div>` : ""}</div></section>
+<section class="plain"><div class="wrap"><h2>Too early to trust</h2><p style="margin-top:8px;max-width:68ch">A few stocks on a few days cannot show whether these predictions beat chance. Doubling in one day is rare: it followed only ${L.doubled} of the ${L.rows.toLocaleString("en-US")} past days this run learned from.</p></div></section>`;
 }
 
-function more(s) {
-  const t = s.actual.trade, done = t && typeof t === "object";
-  const lines = Object.keys(H).map(h => { const a = s.actual[h], ok = known(a) && a >= s[h + "_low"] && a <= s[h + "_high"];
-    return `<tr><td>${H[h]}</td><td>${price(s[h + "_mid"])}</td><td>${price(s[h + "_low"])} to ${price(s[h + "_high"])}</td><td>${known(a) ? `${price(a)} ${ok ? "✓" : "✗"}` : esc(a)}</td></tr>`; }).join("");
-  const facts = [["Exchange", today(s.exchange)], ["Sector", today(s.sector)], ["Industry", today(s.industry)],
-    ["Market cap", s.market_cap == null ? "unknown" : "$" + big(s.market_cap)], ["Average volume", big(s.average_volume)],
-    ["Volume spike", s.volume_spike == null ? "unknown" : s.volume_spike.toFixed(1) + "x"],
-    ["Volatility", (s.volatility * 100).toFixed(0) + "% a day"], ["52-week range", `${price(s.low_52_weeks)} to ${price(s.high_52_weeks)}`],
-    ["Last reverse split", s.last_reverse_split == null ? "none found" : esc(s.last_reverse_split)],
-    ...(s.flags ? [["Watch out", esc(s.flags)]] : [])];
-  const result = done ? `<p>${t.at_close.hit ? "Doubled the next day." : "Did not double the next day."} Bought at the close: <b>${pct(t.at_close.net)}</b>. Bought at the next open: <b>${pct(t.at_open.net)}</b>.${t.traded ? "" : " It did not trade that day."}</p>` : `<p>Trade result: ${esc(t)}.</p>`;
-  return `<p><b>${today(s.name)}</b>, ${price(s.close)}</p>${result}<table><thead><tr><th>Period</th><th>Middle</th><th>Range</th><th>Actual</th></tr></thead><tbody>${lines}</tbody></table><dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+let plot = null;
+function chartPage() {
+  const t = S.stock, run = D.runs[S.run], s = inRun(run, t), st = D.stocks[t], now = latest(t), fix = 1 / since(t, run.close_date);
+  const ahead = { month: 31, quarter: 92, year: 366 }[S.zoom], c0 = ms(run.close_date), from = c0 - ahead * DAY * 0.3, to = c0 + ahead * DAY;
+  const pts = st.days.map((d, i) => ({ x: ms(d), v: st.close[i], d })).filter((p) => p.v !== null && p.x >= from && p.x <= to);
+  const cone = s ? [[c0, s.close * fix, s.close * fix, s.close * fix], ...H.map((h) => [ms(run.targets[h]), s[h + "_low"] * fix, s[h + "_mid"] * fix, s[h + "_high"] * fix])] : [], cut = [];
+  for (let i = 0; i < cone.length; i++) { if (cone[i][0] <= to) { cut.push(cone[i]); continue; }
+    const a = cone[i - 1], b = cone[i], f = (to - a[0]) / (b[0] - a[0]); cut.push([to, ...[1, 2, 3].map((j) => Math.exp(Math.log(a[j]) + f * Math.log(b[j] / a[j])))]); break; }
+  const marks = trades.filter((m) => m.t === t && ms(m.d) >= from && ms(m.d) <= to).map((m) => ({ ...m, v: m.p / since(t, m.d) }));
+  const vals = [...pts.map((p) => p.v), ...cut.flatMap((c) => c.slice(1)), ...marks.map((m) => m.v)].map(Math.log);
+  const zooms = [["month", "1 month"], ["quarter", "3 months"], ["year", "1 year"]].map(([k, w]) => `<button class="pill" data-do="zoom:${k}" aria-pressed="${S.zoom === k}">${w}</button>`).join("");
+  let chart = `<p>Yahoo has no prices for ${t} in this period.</p>`; plot = null;
+  if (vals.length) {
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = Math.max(0.02, (hi - lo) * 0.07); lo -= pad; hi += pad;
+    const X = (x) => (x - from) / (to - from) * 1000, Y = (v) => 400 - (Math.log(v) - lo) / (hi - lo) * 400;
+    const line = (a) => a.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+    const ys = [0.5, 1.5, 2.5, 3.5].map((k) => Math.exp(lo + (hi - lo) / 4 * k)), P = (p) => [p.x, p.v];
+    const before = pts.filter((p) => p.x <= c0), after = pts.filter((p) => p.x >= c0), band = cut.length ? line(cut.map((c) => [c[0], c[3]])) + line([...cut].reverse().map((c) => [c[0], c[1]])).replace("M", "L") + "Z" : "";
+    const when = (x) => S.zoom === "year" ? day(iso(x)).replace(/ \d+,/, "") : day(iso(x)).replace(/,.*/, "");
+    const tag = (m) => `<span class="tag" style="left:${X(ms(m.d)) / 10}%;top:${Y(m.v) / 4}%;transform:translate(-50%,${m.side === "Buy" ? "35%" : "-135%"});background:${m.side === "Buy" ? "var(--green)" : "var(--rust)"}">${m.side === "Buy" ? "Buy" : "Sell"}</span>`;
+    plot = { pts, from, to, X, Y };
+    chart = `<div class="between small soft" style="padding-bottom:10px;gap:4px 24px"><b class="num" id="read" style="font-size:16px;color:var(--ink)"></b><span class="row" style="gap:4px 18px"><span class="key"><i style="background:var(--ink)"></i>Price before</span>${after.length > 1 ? `<span class="key"><i style="background:#c04f17"></i>What happened</span>` : ""}${s ? `<span class="key"><i style="background:var(--band);height:12px"></i>Predicted range</span>` : ""}</span></div>
+<div class="plot" id="plot"><svg viewBox="0 0 1000 400" preserveAspectRatio="none" role="img" aria-label="${t} price chart around ${day(run.close_date)}"><path d="${ys.map((v) => "M0 " + Y(v).toFixed(1) + "H1000").join("")}" stroke="#c9dad5"/>${band ? `<path d="${band}" style="fill:var(--band)"/><path d="${line(cut.map((c) => [c[0], c[2]]))}" stroke="#0e4a43" stroke-width="2" stroke-dasharray="6 5"/>` : ""}<path d="M${X(c0).toFixed(1)} 0V400" stroke="#47635f"/><path d="${line(before.map(P))}" stroke="#0d2b28" stroke-width="2.2"/>${after.length > 1 ? `<path d="${line(after.map(P))}" stroke="#c04f17" stroke-width="2.4"/>` : ""}</svg>${ys.map((v) => `<span class="y" style="top:${Y(v) / 4}%">${usd(v)}</span>`).join("")}${marks.map(tag).join("")}${pts.length ? `<span class="dot" id="dot"></span>` : ""}</div>
+<div class="xs"><span style="left:${X(c0) / 10}%;transform:translateX(-50%)">${when(c0)}</span><span style="left:100%;transform:translateX(-100%)">${when(to)}</span></div>`;
+  }
+  let result, facts = "", spans = "";
+  if (s) {
+    const r = net(s);
+    result = `Priced at ${usd(s.close)} on ${day(run.close_date)}. ` + (r !== null ? `Bought at the close, the next-day result was ${pct(r)}. Bought at the next open, it was ${pct(netOpen(s))}. Both are after costs.` : s.actual.trade === "pending" ? "The next day has not finished." : "Yahoo has no next-day price.");
+    facts = `<dl class="facts">${[["Market cap", num(s.market_cap) ? "$" + big(s.market_cap) : "unknown"], ["Average volume", big(s.average_volume)], ["Typical daily swing", (s.volatility * 100).toFixed(1) + "%"], ["52-week range", usd(s.low_52_weeks) + " to " + usd(s.high_52_weeks)], ["Last reverse split", s.last_reverse_split || "none found"], ["Watch out", s.flags || "nothing flagged"]].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+    const all = H.flatMap((h) => [s[h + "_low"], s[h + "_high"], s.actual[h]]).filter(num).concat(s.close).map(Math.log), lo = Math.min(...all), hi = Math.max(...all), at = (v) => 3 + (Math.log(v) - lo) / (hi - lo) * 94;
+    spans = `<div class="stack" style="flex:2 1 480px;min-width:0"><h2>Predicted and actual prices</h2>` + H.map((h) => { const l = s[h + "_low"], m = s[h + "_mid"], u = s[h + "_high"], a = s.actual[h], hit = num(a) && a >= l && a <= u, said = num(a) ? usd(a) + (hit ? ", in range" : ", missed") : a === "pending" ? "Waiting" : "No price from Yahoo";
+      return `<div><div class="between"><span><b>${HNAME[h]}</b> <span class="soft">by ${day(run.targets[h])}</span></span><b class="num">${said}</b></div><div class="span" aria-hidden="true"><i style="left:${at(s.close)}%;width:1px;top:0;bottom:0;background:#7d9893"></i><i style="left:${at(l)}%;width:${at(u) - at(l)}%;top:7px;height:20px;border-radius:4px;background:var(--band)"></i><i style="left:${at(m)}%;width:4px;margin-left:-2px;top:4px;height:26px;background:var(--green)"></i>${num(a) ? `<i style="left:${at(a)}%;width:18px;height:18px;margin-left:-9px;top:8px;border-radius:50%;border:2px solid #fff;background:#c8662f"></i>` : ""}</div><div class="small soft num">Range ${usd(l)} to ${usd(u)}, middle ${usd(m)}</div></div>`; }).join("") + `<p class="small soft">The thin line is the price on ${day(run.close_date)}. The dark bar is the middle prediction, and the dot is what happened.</p></div>`;
+  } else result = `${t} has no prediction for this date: ${esc(absent(run, t))}.`;
+  return `<section class="plain"><div class="wrap stack"><div class="between" style="align-items:flex-end;gap:16px 40px"><div><h1>${esc(nameOf(t))}</h1><p class="soft" style="margin-top:6px">${t}${st.exchange ? ", " + esc(st.exchange) : ""}${st.industry ? ", " + esc(st.industry) : ""}</p></div><div class="figs"><div><b>${usd(now.v)}</b><span class="soft">close on ${day(now.d)}</span></div></div></div>
+<div class="row" style="gap:10px 32px">${runButtons()}<div class="row" role="group" aria-label="Time shown">${zooms}</div></div><div class="chartbox">${chart}</div>${fix !== 1 ? `<p class="small soft">The chart uses today's shares, because ${t} has split since ${day(run.close_date)}. The prices below are the ones people paid that day.</p>` : ""}
+<div class="cols" style="padding-top:12px;gap:32px 64px"><div class="stack" style="flex:1 1 280px;min-width:0"><h2>${s ? odds(s.odds) + " odds of doubling" : "No prediction"}</h2><p>${result}</p>${facts}<button class="go" data-do="trade:${t}" style="align-self:flex-start">Record a trade</button></div>${spans}</div></div></section>`;
 }
+function point(p) { if (!plot || !p) return; $("read").textContent = day(p.d) + ": " + usd(p.v); $("dot").style.left = plot.X(p.x) / 10 + "%"; $("dot").style.top = plot.Y(p.v) / 4 + "%"; }
 
-function show() {
-  const t = run.total, n = run.stocks.length, o = run.checks.odds;
-  const blank = t.pending ? "pending" : "no data", some = !t.pending && t.count > 0;
-  const figures = [["Stocks doubled", some ? `${t.doubled} of ${t.count}` : blank],
-    ["Bought at the close", some ? pct(t.at_close) : blank], ["Bought at the next open", some ? pct(t.at_open) : blank]];
-  const seen = run.stocks.filter(s => known(s.actual[span]));
-  const inside = seen.filter(s => s.actual[span] >= s[span + "_low"] && s.actual[span] <= s[span + "_high"]).length;
-  const state = seen.length ? `${inside} of ${seen.length} actual prices landed inside the predicted range.` : `${H[span]} results are ${run.stocks.every(s => s.actual[span] === "pending") ? "pending" : "not available"}.`;
-  const held = Object.keys(H).filter(h => run.checks[h].held_before_widening != null).map(h => `${H[h].toLowerCase()} ${(run.checks[h].held_before_widening * 100).toFixed(0)}%`);
-  const out = Object.entries(run.left_out);
-  page.innerHTML = `
-    <p class="soft" style="margin-top:10px">Uses the ${day(run.close_date)} close${run.early ? ", because the market has not closed for that date yet" : run.asked !== run.close_date ? ", because the market was closed that day" : ""}. ${run.after_the_fact ? "Predicted later, using only data up to that close." : "Predicted before the next day's result was known."}</p>
-    <dl class="figures">${figures.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-    ${some ? `<p class="soft" style="margin-top:10px">Average per stock after ${(D.cost * 100).toFixed(0)}% costs. On ${money(t.count * D.stake)}, that is ${money(t.at_close_money)} at the close or ${money(t.at_open_money)} at the open. Of all ${t.all_count} eligible stocks, ${t.all_doubled} doubled.</p>` : ""}
-    <h2>Predicted and actual prices</h2>
-    <p>Change from the chosen close, by ${day(run.targets[span])}. ${state} Tap a stock for details.</p>
-    <div class="tabs" role="group" aria-label="Period">${Object.keys(H).map(h => `<button id="tab-${h}" data-h="${h}" aria-pressed="${h === span}">${H[h]}</button>`).join("")}</div>
-    <div class="key"><span><i></i>Predicted range</span><span><i class="m"></i>Predicted middle</span>${seen.length ? '<span><i class="r"></i>Actual close</span>' : ""}</div>
-    ${chart()}
-    <p class="soft" style="margin-top:12px;font-size:14px">Ranked by the odds of touching +100% the next trading day. † marks a value from the day of the run, not the chosen date.</p>
-    ${out.length ? `<h2>Left out</h2><ul>${out.map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join("")}</ul>` : ""}
-    <h2>How far to trust this</h2>
-    <ul><li>${n} stocks on one day cannot show whether the model works.</li>
-    <li>It learned from ${o.rows.toLocaleString("en-US")} past days, of which ${o.doubled} doubled the next day.</li>
-    ${o.ranking == null ? "" : `<li>Its ranking scored ${o.ranking.toFixed(2)} on newer days it had not learned from. 0.50 is a coin flip and 1.00 is perfect.</li>`}
-    ${held.length ? `<li>Before widening, its ranges held on newer days this often: ${held.join(", ")}. The aim is ${(D.width * 100).toFixed(0)}%.</li>` : ""}
-    <li>Penny stock prices from ${esc(run.source)} can be wrong, and real orders may not fill at them.</li></ul>
-    <p class="soft" style="margin-top:24px;font-size:14px">Predicted ${esc(run.made_at)} New York time. Prices from ${esc(run.source)}.</p>`;
-  page.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { span = b.dataset.h; show(); document.getElementById(b.id).focus({preventScroll: true}); });
-  page.querySelectorAll("details").forEach(d => d.ontoggle = () => open[d.open ? "add" : "delete"](d.dataset.t));
+// Average-cost books, in today's shares. Null if a sale is larger than what was held.
+function books(list) {
+  const held = {}; let made = 0;
+  for (const x of [...list].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.id - b.id)) {
+    const h = held[x.t] = held[x.t] || { n: 0, cost: 0 }, n = x.n * since(x.t, x.d);
+    if (x.side === "Buy") { h.n += n; h.cost += x.n * x.p; continue; }
+    if (n > h.n * (1 + 1e-9)) return null;
+    const c = h.cost / h.n * n; made += x.n * x.p - c; h.n -= n; h.cost -= c; if (h.n < 1e-6) h.n = h.cost = 0;
+  }
+  return { held, made };
 }
+const count = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+function tradesPage() {
+  const mine = trades.filter((x) => has(x.t)), { held, made } = books(mine) || { held: {}, made: 0 };
+  const rows = Object.entries(held).filter(([, h]) => h.n > 0).map(([t, h]) => ({ t, ...h, now: latest(t), v: h.n * latest(t).v }));
+  const worth = rows.reduce((a, r) => a + r.v, 0), open = worth - rows.reduce((a, r) => a + r.cost, 0), sum = open + made;
+  const cell = (r) => { const g = r.v - r.cost; return `<tr><th scope="row" class="l"><button data-do="open:${r.t}">${r.t}</button></th><td>${count(r.n)}</td><td>${usd(r.cost / r.n)}</td><td>${usd(r.now.v)}<div class="small soft">${day(r.now.d)}</div></td><td>${cash(r.v)}</td><td style="font-weight:700;color:${g < 0 ? "#9a2f0c" : "var(--green)"}">${plus(g)}<div>${pct(g / r.cost)}</div></td></tr>`; };
+  const f = (id, w, v, more = "") => `<div><label for="${id}">${w}</label><input class="field" id="${id}" data-type="${id.slice(2)}" value="${esc(v)}" ${more}></div>`;
+  return `<section class="peach" style="padding-top:28px;padding-bottom:32px"><div class="wrap cols" style="align-items:flex-end"><div style="flex:1 1 320px"><h1 style="font-size:clamp(34px,4vw,50px)">${!mine.length ? "No trades yet" : Math.abs(sum) < 0.005 ? "Even" : (sum > 0 ? "Up " : "Down ") + cash(Math.abs(sum))}</h1><p style="margin-top:10px;max-width:36em">${mine.length ? "Based on the latest close Yahoo has for each stock, before any broker fees." : "Record a buy and its value shows here, updated after each market close."} Trades are saved only in this browser.</p></div>${mine.length ? `<div class="figs"><div><b>${cash(worth)}</b><span>worth now</span></div><div><b>${plus(open)}</b><span>on shares you hold</span></div><div><b>${plus(made)}</b><span>on shares you sold</span></div></div>` : ""}</div></section>
+<section class="plain"><div class="wrap cols" style="gap:36px 56px"><form class="trade" id="trade"><h2>Record a trade</h2><p class="soft" style="font-size:15px">Place the order with your own broker first. This page only keeps track.</p>
+<div class="two" role="group" aria-label="Trade type">${["Buy", "Sell"].map((k) => `<button type="button" class="pill" style="border-radius:8px" data-do="side:${k}" aria-pressed="${S.side === k}">${k}</button>`).join("")}</div>
+<div><label for="t-sym">Stock</label><select class="field" id="t-sym" data-pick="sym">${Object.keys(D.stocks).map((t) => `<option${t === S.sym ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+<div class="two">${f("t-shares", "Shares", S.shares, 'inputmode="decimal"')}${f("t-price", "Price each", S.price, 'inputmode="decimal"')}</div>${f("t-date", "Date", S.date, 'type="date"')}
+<button class="go">Record ${S.side.toLowerCase()}</button><p role="status" style="font-weight:600;color:var(--rust)">${esc(S.tnote)}</p></form>
+<div class="stack" style="flex:2 1 520px;min-width:0"><h2>What you hold</h2>${rows.length ? `<div class="scroll"><table style="min-width:560px"><thead><tr><th class="l">Stock</th><th>Shares</th><th>Paid each</th><th>Latest close</th><th>Value</th><th>Gain or loss</th></tr></thead><tbody>${rows.map(cell).join("")}</tbody></table></div>` : `<p class="soft">Nothing right now.</p>`}
+${mine.length ? `<h2 style="margin-top:14px">Every trade</h2><div class="scroll"><table style="min-width:520px"><thead><tr><th class="l">Date</th><th class="l">Trade</th><th class="l">Stock</th><th>Shares</th><th>Price</th><th>Total</th><th><span class="said">Remove</span></th></tr></thead><tbody>${[...mine].sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id).map((x) => `<tr><td class="l">${day(x.d)}</td><td class="l"><b>${x.side === "Buy" ? "Buy" : "Sell"}</b></td><td class="l">${x.t}</td><td>${count(x.n)}</td><td>${usd(x.p)}</td><td>${cash(x.n * x.p)}</td><td><button data-do="undo:${Number(x.id)}" aria-label="Remove this ${x.t} trade">Remove</button></td></tr>`).join("")}</tbody></table></div>` : ""}</div></div></section>`;
+}
+const loginPage = () => `<section class="plain" style="min-height:50vh"><div class="wrap stack" style="max-width:640px;margin-left:max(0px,calc((100% - 1240px)/2))"><h1>Login is not switched on yet</h1><p style="font-size:18px">You don't need an account. Everything on this site works without one.</p><p class="soft">Later, this is where you will log in to see your trades on any device and connect accounts such as E*TRADE. Until then, please don't enter broker details anywhere on this site.</p></div></section>`;
 
-pick.innerHTML = D.runs.map(r => `<option value="${esc(r.name)}">${day(r.asked)}${r.early ? " (early run)" : ""}${r.total.pending ? " - pending" : ""}</option>`).join("");
-const choose = name => { run = D.runs.find(r => r.name === name) || D.runs.find(r => !r.total.pending) || D.runs[0];
-  if (!run) { page.innerHTML = "<p>No predictions saved yet.</p>"; return; }
-  pick.value = run.name; open.clear(); show(); };
-pick.onchange = () => { location.hash = pick.value; };
-addEventListener("hashchange", () => choose(location.hash.slice(1)));
-choose(location.hash.slice(1));
+const PAGES = { picks: ["Predictions", picksPage, "#0e4a43", "#eef7f3"], chart: ["Chart", chartPage, "#fff", "#0d2b28"], trades: ["My trades", tradesPage, "#f3c3a2", "#0d2b28"], login: ["Log in", loginPage, "#fff", "#0d2b28"] };
+function draw() {
+  const mark = document.activeElement?.dataset?.do, id = document.activeElement?.id;
+  $("nav").innerHTML = Object.entries(PAGES).map(([k, [w, , bg, ink]]) => `<button data-do="page:${k}" ${k === S.page ? `aria-current="page" style="--tab:${bg};--tabink:${ink}"` : ""}>${w}</button>`).join("");
+  $("chips").innerHTML = slots.map((t) => `<span class="chip${S.page === "chart" && t === S.stock ? " on" : ""}"><button data-do="open:${t}">${t}</button><button class="x" data-do="drop:${t}" aria-label="Remove ${t}">×</button></span>`).join("") + `<span class="small" style="color:var(--dim);padding-left:4px">${slots.length} of ${D.slots} slots</span>`;
+  $("main").innerHTML = D.runs.length ? PAGES[S.page][1]() : `<section class="plain"><h1>No predictions yet</h1></section>`;
+  if (S.page === "chart" && plot) point(plot.pts[plot.pts.length - 1]);
+  const again = mark ? [...document.querySelectorAll("[data-do]")].find((e) => e.dataset.do === mark) : id && $(id);
+  if (again && document.activeElement === document.body) again.focus({ preventScroll: true });
 }
+const say = (html) => { $("note").innerHTML = html; };
+function go(page, stock) { S.page = page; if (stock) S.stock = stock; const h = "#" + page + (page === "chart" ? "-" + S.stock : ""); if (location.hash !== h) history.pushState(null, "", h); draw(); }
+function fromHash() { const [p, ...t] = location.hash.slice(1).split("-"), s = t.join("-"); S.page = Object.hasOwn(PAGES, p) ? p : "picks"; if (has(s)) S.stock = s; draw(); }
+function put(t, instead) {
+  slots = instead ? slots.map((x) => x === instead ? t : x) : [...slots, t]; keep.set("slots", slots); $("symbol").value = "";
+  say(`${t} added${instead ? ` in place of ${instead}` : ""}.`); go("chart", t);
+}
+function offer(t) { if (slots.includes(t)) { say(`${t} is already in your slots.`); return go("chart", t); }
+  if (slots.length < D.slots) return put(t);
+  say(`Your ${D.slots} slots are full. Which stock should ${t} replace?<div class="row">${slots.map((x) => `<button data-do="swap:${t}:${x}">${x}</button>`).join("")}</div>`); }
+function add(text) {
+  const t = text.trim().toUpperCase().replace(".", "-");
+  if (!/^[A-Z]{1,5}(-[A-Z]{1,2})?$/.test(t)) return say("Type a US stock symbol, such as F for Ford.");
+  if (has(t)) return offer(t);
+  const link = `https://github.com/${D.repo}/issues/new?title=${encodeURIComponent("Run " + t)}&body=${encodeURIComponent("Press Create. The site adds this stock in a few minutes.")}`;
+  say(`${t} has not been run yet. GitHub can run its past tests and live prediction for free. Open the request, then press Create there. You need to be signed in to GitHub as the site's owner.<div class="row"><a class="go hot" target="_blank" rel="noopener" href="${link}" data-do="wait:${t}">Open the ${t} request</a></div>`);
+}
+// While a request runs, look for the new stock now and then, and load it when it is there.
+async function look() {
+  if (!waiting.length || document.hidden) return;
+  try { const list = await (await fetch("symbols.json?" + Date.now(), { cache: "no-store" })).json();
+    if (waiting.some((w) => list.includes(w.t) && !has(w.t))) location.replace(location.pathname + "?v=" + Date.now() + location.hash); } catch { /* offline: try again later */ }
+}
+const DO = {
+  page: (p) => go(p), open: (t) => go("chart", t), run: (i) => { S.run = Number(i); draw(); }, zoom: (z) => { S.zoom = z; draw(); },
+  swap: (both) => { const [t, x] = both.split(":"); put(t, x); },
+  drop: (t) => { if (slots.length === 1) return say("Keep at least one stock."); slots = slots.filter((x) => x !== t); keep.set("slots", slots); say(`${t} removed. Type it in the box to bring it back.`); if (S.stock === t) S.stock = slots[0]; draw(); },
+  trade: (t) => { S.sym = t; S.price = String(latest(t).v); S.tnote = ""; go("trades"); }, side: (k) => { S.side = k; S.tnote = ""; draw(); },
+  undo: (id) => { const x = trades.find((y) => y.id === Number(id)), left = trades.filter((y) => y !== x); if (!x || !confirm(`Remove this trade: ${x.side} ${count(x.n)} ${x.t}?`)) return;
+    if (!books(left.filter((y) => has(y.t)))) S.tnote = "Remove the later sale of these shares first."; else { trades = left; keep.set("trades", trades); S.tnote = "Trade removed."; } draw(); },
+  wait: (t) => { if (!waiting.some((w) => w.t === t)) waiting.push({ t, at: Date.now() }); keep.set("waiting", waiting); setTimeout(() => say(`Waiting for ${t}. Keep this page open, or come back in about 5 minutes. If it does not arrive, GitHub's reply on your request says why.`), 300); },
+};
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-do]"); if (!b) return; const [what, ...rest] = b.dataset.do.split(":"); DO[what](rest.join(":")); });
+document.addEventListener("change", (e) => { const k = e.target.dataset.pick; if (k === "run" && e.target.value !== "") DO.run(e.target.value); if (k === "sym") { S.sym = e.target.value; S.price = String(latest(S.sym).v); draw(); } });
+document.addEventListener("input", (e) => { const k = e.target.dataset.type; if (k) S[k] = e.target.value; });
+document.addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "add") return add($("symbol").value);
+  const n = Number(S.shares.replace(/,/g, "")), p = Number(S.price.replace(/[$,]/g, "")), no = (t) => { S.tnote = t; draw(); };
+  if (!(n > 0 && isFinite(n))) return no("Enter how many shares."); if (!(p > 0 && isFinite(p))) return no("Enter the price for each share.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(S.date) || S.date > today()) return no("Choose a date that is not in the future.");
+  if (S.date < D.stocks[S.sym].days[0]) return no(`This site's prices start on ${day(D.stocks[S.sym].days[0])}, so choose a later date.`);
+  const next = [...trades, { id: Date.now(), d: S.date, side: S.side, t: S.sym, n, p }];
+  if (!books(next.filter((x) => has(x.t)))) return no(`You did not hold that many ${S.sym} shares.`);
+  trades = next; keep.set("trades", trades); S.shares = ""; no(`${S.side} recorded: ${count(n)} ${S.sym} at ${usd(p)}.`); });
+document.addEventListener("pointermove", (e) => { const b = e.target.closest?.("#plot"); if (!b || !plot || !plot.pts.length) return; const r = b.getBoundingClientRect(), x = plot.from + (e.clientX - r.left) / r.width * (plot.to - plot.from); point(plot.pts.reduce((a, q) => Math.abs(q.x - x) < Math.abs(a.x - x) ? q : a)); });
+addEventListener("popstate", fromHash);
+const today = () => { const n = new Date(); return [n.getFullYear(), String(n.getMonth() + 1).padStart(2, "0"), String(n.getDate()).padStart(2, "0")].join("-"); };
+S.date = today(); S.price = S.sym ? String(latest(S.sym).v) : "";
+$("known").innerHTML = Object.keys(D.stocks).map((t) => `<option value="${t}">${esc(nameOf(t))}</option>`).join("");
+$("updated").textContent = `Prices from Yahoo Finance, last checked ${day(D.updated.slice(0, 10))} at ${D.updated.slice(11)} New York time.`;
+fromHash();
+const ready = waiting.filter((w) => has(w.t)); waiting = waiting.filter((w) => !has(w.t) && Date.now() - w.at < DAY); keep.set("waiting", waiting);
+if (ready.length) offer(ready[0].t); else if (waiting.length) say(`Waiting for ${waiting.map((w) => esc(w.t)).join(", ")}. This page checks by itself.`);
+setInterval(look, 20000);
 </script>
 </body>
 </html>

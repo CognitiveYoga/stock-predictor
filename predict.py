@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pandas as pd
 
-from stockpredictor import dates, report, site
+from stockpredictor import dates, prices, report, site
 from stockpredictor.cache import CachedSource
 from stockpredictor.run import run
 from stockpredictor.settings import Settings
@@ -51,6 +51,8 @@ def main(argv=None):
         print(f"\nSTOPPED: {error}", file=sys.stderr)
         return 1
     print(report.write(name, table, info, actual, settings))
+    for ticker in settings.tickers:
+        prices.save(source, settings, ticker, now)
     site.build(settings)
     print(f"Saved to RESULTS.md and {settings.results_dir}/{name}.md, and updated docs/index.html")
     return 0

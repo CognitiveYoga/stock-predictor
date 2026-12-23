@@ -12,6 +12,9 @@ from .dates import HORIZONS
 TREES = dict(max_iter=150, learning_rate=0.05, max_leaf_nodes=8,
              min_samples_leaf=40, l2_regularization=1.0, early_stopping=False)
 MIN_ROWS = 300
+# For a typed-in stock, its own past was the better teacher this far ahead, and the
+# whole group was for the day and week (compared on 6 stocks, before 2025-12-22).
+OWN_PAST = ("month", "year")
 
 
 def inputs(table):
@@ -62,7 +65,13 @@ class Model:
     def _fit_range(self, table, horizon):
         answer, end = f"{horizon}_move", f"{horizon}_end"
         rows = self._known(table, answer, end)
+        one = self.settings.only
+        own = rows[rows["ticker"] == one]
+        if horizon in OWN_PAST and len(own) >= MIN_ROWS:
+            rows = own
         old, new = split_by_time(rows, end)
+        if (new["ticker"] == one).sum() >= 50:  # check the range on the stock it is for
+            new = new[new["ticker"] == one]
         margin, held = 0.0, None
         if len(old) >= MIN_ROWS and len(new) >= 50:
             low, _, high = self._predict_range(self._range_models(old, answer), new)
@@ -85,7 +94,7 @@ class Model:
     def _fit_odds(self, table):
         rows = self._known(table, "doubled", "day_end")
         check = {"rows": len(rows), "doubled": int(rows["doubled"].sum())}
-        self.slope, self.shift = 1.0, 0.0
+        self.slope, self.shift, self.scale = 1.0, 0.0, 1.0
         self.classifier = None
         if check["doubled"] >= 10:
             old, new = split_by_time(rows, "day_end")
@@ -100,9 +109,21 @@ class Model:
                 # A negative slope would turn the ranking upside down on noise.
                 if fit.coef_[0, 0] > 0:
                     self.slope, self.shift = float(fit.coef_[0, 0]), float(fit.intercept_[0])
+                own = new[new["ticker"] == self.settings.only]
+                if len(own) >= 50:
+                    # The list is penny stocks. Pull the odds toward how often this
+                    # stock really doubled on the newer days, against the guesses.
+                    guessed = self._odds(self._classifier(old), own).sum()
+                    self.scale = float((own["doubled"].sum() + 1) / (guessed + 1))
+                    check["own_scale"] = self.scale
             self.classifier = self._classifier(rows)
         self.base_rate = check["doubled"] / len(rows)
         self.checks["odds"] = check
+
+    def _odds(self, classifier, rows):
+        raw = classifier.predict_proba(rows[self.columns])[:, 1]
+        z = _logit(raw)[:, 0] * self.slope + self.shift
+        return np.minimum(self.scale / (1 + np.exp(-z)), 1.0)
 
     def predict(self, rows):
         """Odds, and price moves as multiples of the close, for each row."""
@@ -110,9 +131,7 @@ class Model:
         if self.classifier is None:
             out["odds"] = self.base_rate
         else:
-            raw = self.classifier.predict_proba(rows[self.columns])[:, 1]
-            z = _logit(raw)[:, 0] * self.slope + self.shift
-            out["odds"] = 1 / (1 + np.exp(-z))
+            out["odds"] = self._odds(self.classifier, rows)
         for horizon, (models, margin) in self.ranges.items():
             low, mid, high = self._predict_range(models, rows)
             out[f"{horizon}_low"] = np.exp(low - margin)

@@ -4,13 +4,18 @@ A Python app that tests whether stock predictions
 beat chance. No real trading, no broker.
 
 ## Status
-Version 1 is built. See [RESULTS.md](RESULTS.md) for the
-newest run and links to the others.
+Version 1 is built and on the web:
+https://cognitiveyoga.github.io/stock-predictor/
+
+[RESULTS.md](RESULTS.md) has the newest run of the list of 10,
+with links to the others.
 
 ## Run it
 ```
 pip install -r requirements.txt
 python predict.py 2025-12-25
+python refresh.py          # new live prediction, and any results
+python refresh.py F AAPL   # add stocks to the website
 python -m pytest
 ```
 Running a date again keeps its predictions and fills in any
@@ -18,9 +23,30 @@ results that have come in. No computer? Open `colab.ipynb` in
 Google Colab.
 
 ## Website
-`docs/index.html` shows every saved run in a browser. Each run of
-`predict.py` rebuilds it. It is one file and also opens on its own.
-It is not hosted yet.
+GitHub hosts `docs/index.html` for free. Anyone with the address
+can see it.
+
+- **Slots:** shows 1 to 10 stocks at a time. Type a symbol to add
+  one, or to replace one when all 10 slots are full.
+- **Chart:** tap a stock for its price, the predicted range and
+  what happened.
+- **My trades:** write down a buy or sell and see its value at the
+  latest close. Trades and slots are kept only in that browser.
+- **Log in:** a placeholder. It does nothing yet, and no broker is
+  connected.
+
+### Adding a stock
+GitHub's free hosting shows pages but cannot run Python. So for a
+stock that has not been run before, the site opens a filled-in
+GitHub request. Press Create, and GitHub runs the predictions,
+updates the site and answers the request. Only the repository's
+owner can do this.
+
+### Staying current
+`.github/workflows/refresh.yml` runs each weekday after the market
+closes. It logs a new live prediction for every stock and fills in
+results. Prices are Yahoo's daily closes, not real-time. To stop
+it: Actions tab, "Refresh the website", "...", "Disable workflow".
 
 ## Goal
 Give it one date. It ranks US penny stocks by their odds of
@@ -99,6 +125,18 @@ pass on 2026-12-22, going by Yahoo's data on 2026-12-23.
   Check those odds against later data that is still before the
   chosen date. Rank the stocks by them.
 
+### Stocks you type in
+- Any US stock works. The price and trading limits above apply only
+  to the list of 10.
+- Each gets the same past tests as the list, plus a live prediction
+  after each close. They are saved in `results/added/`.
+- The next day, week and odds are learned from the list and the
+  stock together. The month and year use the stock's own past, if
+  it has enough. On 6 stocks, that split did better than either
+  way alone, which is a hint and not proof.
+- The odds are then pulled toward how often that stock really
+  doubled, because the list is all penny stocks.
+
 ### Trade rule
 - Buy at the chosen date's close.
 - Sell at +100% if the next day's high reaches it. Otherwise
@@ -146,6 +184,7 @@ trading cost, years of history, number of picks and request speed.
 
 ### Files
 - `predict.py`: run it with a date
+- `refresh.py`: adds stocks and keeps the website current
 - `stockpredictor/settings.py`: every number you can change
 - `stockpredictor/sources/`: one file per data source
 - `stockpredictor/`: dates, splits, features, model,
@@ -190,6 +229,9 @@ To be set before the long test starts.
 
 ## Roadmap
 - [x] Version 1, as described above
+- [x] Website with 10 slots, any US stock, charts and a trade list
+- [ ] Login, and trades synced from E*TRADE or other brokers
+- [ ] Real-time prices
 - [ ] Search the whole market for the best 10
 - [ ] More data sources, including paid ones
 - [ ] Compare with random picks and an index fund

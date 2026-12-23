@@ -8,6 +8,7 @@ class Settings:
         "HYSR", "AABB", "CYBL", "RITE", "MVCO",
         "CRCW", "NXGB", "BCDS", "STEK", "AIBT",
     )
+    only: str = ""                     # one typed-in stock, at any price
     source: str = "yahoo"             # a name from sources/__init__.py
     min_price: float = 0.001
     max_price: float = 0.10
@@ -21,4 +22,5 @@ class Settings:
     seconds_between_requests: float = 1.0
     cache_dir: str = ".cache"
     results_dir: str = "results"
+    repo: str = "CognitiveYoga/stock-predictor"  # where the website sends new symbols
     seed: int = 7

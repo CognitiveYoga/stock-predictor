@@ -1,0 +1,83 @@
+# Runs the predictions for free on GitHub and updates the website.
+# To stop it: Actions tab, "Refresh the website", the "..." menu, "Disable workflow".
+name: Refresh the website
+
+on:
+  schedule:
+    - cron: "47 21 * * 1-5"  # weekdays, after the US market closes
+  issues:
+    types: [opened, reopened]  # a request sent from the website's stock box
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "Stocks to add, such as: F AAPL. Leave empty for a daily refresh."
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:  # one at a time, so that two runs never save over each other
+  group: refresh
+
+jobs:
+  refresh:
+    # Only the repository's owner can start a run from a request.
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.user.login == github.repository_owner &&
+      startsWith(github.event.issue.title, 'Run '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EVENT: ${{ github.event_name }}
+      SYMBOLS: ${{ inputs.symbols }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+
+      - name: Predict
+        run: |
+          set +e
+          if [ "$EVENT" = issues ]; then
+            # Every open request, in case several arrived together.
+            gh api "repos/$GITHUB_REPOSITORY/issues?state=open&creator=$GITHUB_REPOSITORY_OWNER&per_page=100" \
+              --jq '.[] | select(.pull_request == null and (.title | startswith("Run "))) | "\(.number) \(.title[4:])"' > requests.txt
+            python refresh.py --requests requests.txt
+          else
+            read -ra list <<< "$SYMBOLS"
+            python refresh.py -- "${list[@]}"
+          fi
+          echo "code=$?" >> "$GITHUB_ENV"
+
+      - name: Save and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results docs RESULTS.md
+          if ! git diff --cached --quiet; then
+            git commit -qm "Refresh predictions and results"
+            git pull -q --rebase origin main && git push -q origin HEAD:main || exit 1
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "GitHub will publish it by itself."
+          fi
+
+      - name: Answer requests
+        if: always()
+        run: |
+          for file in replies/*.txt; do
+            [ -e "$file" ] || continue
+            number=$(basename "$file" .txt)
+            gh issue comment "$number" --body-file "$file"
+            gh issue close "$number"
+          done
+
+      - name: Report a stopped run
+        run: exit "$code"
