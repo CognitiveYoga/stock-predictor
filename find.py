@@ -1,17 +1,19 @@
 """Finds symbols worth predicting.
 
-python find.py --collect                       download, rate and save (about 20 minutes)
+python find.py --collect                       download, rate and save (about 25 minutes)
 python find.py                                 the best 10 from the saved database
+python find.py --open                          the window, with every symbol
 python find.py --theme AI --max-price 0.01     narrow it by market or price
 """
 import argparse
 import json
 import sys
+import webbrowser
 from pathlib import Path
 
 import pandas as pd
 
-from stockpredictor import dates, finder, symbols
+from stockpredictor import dates, finder, symbols, window
 from stockpredictor.cache import CachedSource
 from stockpredictor.report import amount, grid, price, text
 from stockpredictor.run import UNFINISHED
@@ -29,7 +31,8 @@ def ratio(value):
 
 
 def runway(months):
-    return "brings in cash" if months >= 120 else f"{months:.0f} months"
+    return ("brings in cash" if months >= 120 else "under a month" if months < 1
+            else f"{months:.0f} months")
 
 
 def collect(source, settings, now):
@@ -94,7 +97,6 @@ def page(table, check, settings, date):
     solid = table[table["solid"].astype(bool)]
     left = table["left_out"].dropna().str.replace(r"missing .*", "missing values", regex=True)
     w = settings.find_ai_weight
-    better = check["ai_top"] > check["wild_top"]
     return "\n".join([
         "# Symbol finder", "",
         f"{len(table)} symbols collected, {len(solid)} solid ones kept, narrowed to 10. "
@@ -113,8 +115,7 @@ def page(table, check, settings, date):
             ["All of them", f"{check['all']:.1%}"],
             ["The AI's 10 highest each day", f"{check['ai_top']:.1%}"],
             ["The 10 wildest each day, no AI", f"{check['wild_top']:.1%}"]]), "",
-        ("The AI beat simply choosing the wildest stocks." if better else
-         "The AI did **not** beat simply choosing the wildest stocks."),
+        f"**{finder.verdict(check)}.**",
         "This list holds only stocks that still trade today, so real results would be worse.", "",
         f"## The solid {len(solid)}", "",
         *grid(HEAD, rows_for(finder.pick(solid, count=len(solid)))), "",
@@ -127,6 +128,7 @@ def main(argv=None, source=None, settings=None, now=None, root="."):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--collect", action="store_true", help="download and rate everything again")
+    p.add_argument("--open", action="store_true", help="open the window in your browser")
     p.add_argument("--max-price", type=float, help="such as 0.10, 0.05 or 0.01")
     p.add_argument("--sector", help='such as Healthcare, Energy or "Basic Materials"')
     p.add_argument("--theme", help="Medical, AI, Energy or Mining")
@@ -151,6 +153,11 @@ def main(argv=None, source=None, settings=None, now=None, root="."):
     if not symbols.database(settings).exists():
         print("Nothing is saved yet. Run: python find.py --collect", file=sys.stderr)
         return 1
+    if a.collect or a.open:
+        page_file = window.build(settings).resolve()
+        print(f"Window: {page_file}")
+        if a.open:
+            webbrowser.open(page_file.as_uri())
     best = finder.pick(symbols.read(settings), a.count, a.max_price, a.sector, a.theme, a.us_only)
     print("\n".join(grid(HEAD, rows_for(best))) if len(best) else "No solid symbol fits that.")
     return 0

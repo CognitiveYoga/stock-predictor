@@ -57,17 +57,24 @@ Chooses which symbols are worth predicting. It is separate from
 the predictor and the website for now. [SYMBOLS.md](SYMBOLS.md)
 has the newest list.
 ```
-python find.py --collect                     # download and rate, about 20 minutes
+python find.py --collect                     # download and rate, about 25 minutes
 python find.py                               # the best 10
 python find.py --theme AI --max-price 0.01   # by market or price
 python find.py --us-only --sector Healthcare
+python find.py --open                        # the window
 ```
-1. **Collect** the symbols in `symbols/list.csv`: 328 OTC symbols.
+**The window** is `symbols/finder.html`, one file that opens in any
+browser. It has the same filters, and every number for each symbol.
+
+1. **Collect** the symbols in `symbols/list.csv`: 400 OTC symbols.
    They are the 319 that Yahoo listed under a dime with at least
-   100,000 shares traded a day, plus the original 10 (one is in both).
+   100,000 shares traded a day, the original 10 (one is in both),
+   and the 72 with the most dollars traded among quieter ones
+   priced from half a cent.
 2. **Keep up to 100 solid ones:** $0.0005 to $0.10, at least $1,000
    traded a day, accounts under 15 months old, and no core value
-   missing. Those that also report sales come first.
+   missing. Bankrupt companies are left out, and so are those whose
+   numbers do not add up. Those that also report sales come first.
 3. **Expert score:** points for 9 ratios that analysts use, such as
    cash against bills due, Altman's Z-score and new shares issued.
 4. **AI rating:** trained on the solid stocks' past prices to give the
@@ -269,7 +276,7 @@ To be set before the long test starts.
 ## Roadmap
 - [x] Version 1, as described above
 - [x] Website with 10 slots, any US stock, charts and a trade list
-- [x] First symbol finder: 328 collected, up to 100 kept, 10 chosen
+- [x] First symbol finder: 400 collected, up to 100 kept, 10 chosen
 - [ ] Symbol finder on the website, after a mock-up
 - [ ] Login, and trades synced from E*TRADE or other brokers
 - [ ] Real-time prices

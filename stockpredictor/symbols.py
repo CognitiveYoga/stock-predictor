@@ -29,9 +29,11 @@ def save(table, news, settings, date):
     file.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(file)) as db, db:
         db.executescript(SCHEMA)
+        known = {ticker for ticker, in db.execute("SELECT ticker FROM symbols")}
         for row in table.to_dict("records"):
-            db.execute("INSERT INTO symbols (ticker, first_seen) VALUES (?, ?) "
-                       "ON CONFLICT (ticker) DO NOTHING", (row["ticker"], day))
+            if row["ticker"] not in known:
+                db.execute("INSERT INTO symbols (ticker, first_seen) VALUES (?, ?)",
+                           (row["ticker"], day))
             values = [None if pd.isna(row.get(c)) else row[c] for c in ABOUT]
             db.execute(f"UPDATE symbols SET {', '.join(c + ' = ?' for c in ABOUT)} "
                        "WHERE ticker = ?", (*values, row["ticker"]))
@@ -56,3 +58,14 @@ def read(settings):
         table = pd.read_sql("SELECT * FROM symbols JOIN daily ON symbols.id = daily.symbol_id "
                             "WHERE date = (SELECT MAX(date) FROM daily) ORDER BY id", db)
     return table.drop(columns="symbol_id")
+
+
+def news(settings, each=3):
+    """The newest stories: {symbol ID: [[date, title, publisher], ...]}."""
+    found = {}
+    with closing(sqlite3.connect(database(settings))) as db:
+        for owner, *story in db.execute(
+                "SELECT symbol_id, date, title, publisher FROM news ORDER BY date DESC, title"):
+            if len(found.setdefault(owner, [])) < each:
+                found[owner].append(story)
+    return found

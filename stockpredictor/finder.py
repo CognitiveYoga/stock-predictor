@@ -58,7 +58,7 @@ def trading(view, settings):
     year = view.iloc[-YEAR:]
     move = np.log(close).diff()
     return {
-        "price": float(view["Raw"].iloc[-1]),
+        "price": round(float(view["Raw"].iloc[-1]), 8),
         "dollars_a_day": float(dollar_volume(view, settings.average_days).iloc[-1]),
         "volatility": float(move.iloc[-60:].std()),
         "move_month": float(close.iloc[-1] / close.iloc[-22] - 1),
@@ -145,6 +145,8 @@ def expert(row):
 
 def why_not(row, settings, date):
     """The reason a symbol is not solid enough, or None if it is."""
+    if len(row["ticker"]) == 5 and row["ticker"].endswith("Q"):
+        return "in bankruptcy"  # OTC marks these with a fifth letter, Q
     price = row.get("price")
     if price is None or pd.isna(price):
         return "no recent price, or under a year of prices"
@@ -157,6 +159,8 @@ def why_not(row, settings, date):
     gone = [c for c in CORE if row.get(c) is None or pd.isna(row.get(c))]
     if gone:
         return "missing " + ", ".join(gone)
+    if row["dollars_a_day"] > row["market_cap"]:
+        return "share count or split looks wrong"  # trades more a day than it is worth
     if pd.Timestamp(row["last_report"]) < date - pd.DateOffset(months=settings.find_report_months):
         return "accounts too old"
     return None
@@ -242,3 +246,12 @@ def pick(table, count=10, max_price=None, sector=None, theme=None, us_only=False
     if us_only:
         t = t[~t["foreign_share"].astype(bool)]
     return t.sort_values(["score", "dollars_a_day"], ascending=False).head(count)
+
+
+def verdict(check):
+    """What the test on newer days says, in one sentence."""
+    ai, wild = check["ai_top"], check["wild_top"]
+    if ai <= wild:
+        return "On days it had not seen, the AI did not beat picking the wildest stocks"
+    small = "only just " if ai < 1.25 * wild else ""
+    return f"On days it had not seen, the AI {small}beat picking the wildest stocks"

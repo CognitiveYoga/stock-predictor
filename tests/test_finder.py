@@ -1,4 +1,5 @@
 """The symbol finder: ratios, both ratings, the database and the filters."""
+import json
 import sqlite3
 from dataclasses import replace
 
@@ -21,7 +22,7 @@ BOOKS = {
 }
 
 
-def books(shares=100_000, before=80_000, currency="USD", **changes):
+def books(shares=1e9, before=8e8, currency="USD", **changes):
     out = {k: [["2026-09-30", float(v), currency]] for k, v in {**BOOKS, **changes}.items()}
     out["quarterlyOrdinarySharesNumber"] = [["2025-09-30", before, currency],
                                             ["2026-09-30", shares, currency]]
@@ -41,7 +42,7 @@ def test_ratios(histories):
     assert r["revenue_growth"] == pytest.approx(0.25)
     assert r["altman_z"] == pytest.approx(
         (6.56 * 300 + 3.26 * -500 + 6.72 * -100) / 1000 + 1.05 * 600 / 400)
-    cap = 100_000 * histories["T0"].loc[DATE, "Close"]
+    cap = 1e9 * histories["T0"].loc[DATE, "Close"]
     assert r["market_cap"] == pytest.approx(cap)
     assert r["price_to_book"] == pytest.approx(cap / 600)
     assert r["price_to_sales"] == pytest.approx(cap / 500)
@@ -67,8 +68,8 @@ def test_a_reverse_split_is_not_mistaken_for_fewer_shares(histories):
     r = ratios(split, books())
     assert r["market_cap"] == pytest.approx(plain["market_cap"])
     assert r["share_growth"] == pytest.approx(0.25)
-    # A split between the two reports: 80,000 old shares are 800 new ones.
-    r = ratios(add_split(histories["T0"], "2026-03-02", 0.01), books(shares=1000))
+    # A split between the two reports: 800 million old shares are 8 million new ones.
+    r = ratios(add_split(histories["T0"], "2026-03-02", 0.01), books(shares=1e7))
     assert r["share_growth"] == pytest.approx(0.25)
 
 
@@ -120,7 +121,7 @@ class Source(FakeSource):
     def about(self, ticker):
         return {"name": "Robot AI" if ticker == "T1" else ticker + " Inc", "exchange": "OTC",
                 "sector": "Energy" if ticker == "T2" else "Technology", "industry": "Tests",
-                "news": [["2026-12-01", "Old | story", "Wire"]]}
+                "news": [["2026-12-01", "Old </script> | story", "Wire"]]}
 
 
 @pytest.fixture
@@ -151,10 +152,21 @@ def test_collect_saves_everything_once(found):
     again = symbols.read(s)
     assert dict(zip(first["ticker"], first["id"])).items() <= \
         dict(zip(again["ticker"], again["id"])).items()
+    assert list(again["id"]) == [1, 2, 3, 4, 5, 6]
     with sqlite3.connect(symbols.database(s)) as db:
         assert db.execute("SELECT COUNT(*) FROM daily").fetchone() == (6,)
         assert db.execute("SELECT COUNT(*) FROM news").fetchone() == (6,)
     assert "The 10" in (root / "SYMBOLS.md").read_text()
+
+
+def test_the_window_holds_every_symbol_safely(found):
+    s, _, root = found
+    page = (root / "symbols" / "finder.html").read_text()
+    data = page.split('type="application/json">')[1].split("</script>")[0]
+    data = json.loads(data)
+    assert [x["ticker"] for x in data["stocks"]] == list(symbols.read(s)["ticker"])
+    assert data["stocks"][0]["news"] == [["2026-12-01", "Old </script> | story", "Wire"]]
+    assert "__DATA__" not in page
 
 
 def test_filters(found, capsys):
@@ -199,3 +211,11 @@ def test_a_gap_in_prices_uses_the_newest_real_close(settings, tmp_path, historie
     row = find.collect(Source({"T0": gappy}), s, now)[0].iloc[0]
     assert row["price_date"] == "2026-12-21"
     assert row["price"] == pytest.approx(histories["T0"].loc["2026-12-21", "Close"])
+
+
+def test_bankrupt_or_impossible_companies_are_left_out(settings):
+    row = {**dict.fromkeys(finder.CORE, 1.0), "ticker": "GOOD", "price": 0.01,
+           "last_report": "2026-09-30", "dollars_a_day": 5e4, "market_cap": 1e6}
+    assert finder.why_not(row, settings, DATE) is None
+    assert finder.why_not({**row, "ticker": "GOODQ"}, settings, DATE) == "in bankruptcy"
+    assert "looks wrong" in finder.why_not({**row, "market_cap": 1e3}, settings, DATE)

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbol finder</title>
+<meta name="claude:search" content="A stock symbol finder for low-priced over-the-counter stocks. It lists the best 10, all the solid ones, or everything collected, with filters for price and market. Tap a stock for its ratios, ratings and news. Dark green and copper, like a stock screener.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root { color-scheme:light; --ink:#0d2b28; --soft:#47635f; --green:#0e4a43; --deep:#0a3a34; --pale:#eef7f3; --mist:#eef5f2; --line:#d3e2dd; --copper:#e39a6c; --rust:#9a4319; --peach:#f3c3a2; --gut:clamp(16px,4vw,56px) }
+* { box-sizing:border-box; min-width:0 }
+body { margin:0; font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:#fff; overflow-x:clip }
+h1,h2,h3,p,ul { margin:0 }
+h1 { font-size:clamp(32px,4.6vw,52px); line-height:1.05; font-weight:760; font-stretch:112%; text-wrap:balance }
+h2 { font-size:24px; line-height:1.2 } h3 { font-size:16px }
+button,input,select { font:inherit; color:inherit }
+:focus-visible { outline:3px solid #f0a878; outline-offset:2px }
+.wrap { max-width:1240px; margin:0 auto; display:flex; flex-direction:column; gap:20px }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.soft { color:var(--soft) } .small { font-size:14px }
+header { background:var(--green); color:var(--pale); padding:24px var(--gut) 24px }
+.steps { display:flex; flex-wrap:wrap; gap:10px 36px } .steps b { display:block; font-size:32px; line-height:1.1; font-weight:740; font-stretch:112% } .steps span { font-size:15px }
+.pill { cursor:pointer; font-size:15px; font-weight:600; min-height:44px; padding:0 16px; border-radius:22px; border:1px solid #6fa79c; background:none }
+.pill[aria-pressed=true] { background:var(--pale); color:var(--ink) }
+select.pill { background:var(--green); max-width:100% }
+.find { flex:1 1 200px; max-width:320px; font-size:16px; min-height:44px; padding:0 14px; border:1px solid #6fa79c; border-radius:8px; background:#fff; color:var(--ink) }
+main { padding:24px var(--gut) 40px }
+.line { display:grid; grid-template-columns:28px minmax(0,1.6fr) 84px minmax(0,1fr) minmax(0,1fr) 60px; gap:14px; align-items:center }
+.head { font-size:14px; color:var(--soft); padding:0 8px 8px; border-bottom:2px solid var(--green) }
+details { border-bottom:1px solid var(--line) }
+summary { cursor:pointer; list-style:none; min-height:60px; padding:8px } summary::-webkit-details-marker { display:none }
+summary:hover, details[open] summary { background:var(--mist) }
+.line b { font-variant-numeric:tabular-nums } .who b { font-size:17px } .who span { display:block; font-size:14px; color:var(--soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.right { text-align:right } .total { font-size:24px; font-weight:740 }
+.bar { display:flex; align-items:center; gap:8px; font-size:14px; font-variant-numeric:tabular-nums }
+.bar i { flex:1; height:12px; border-radius:3px; background:#dfeae6; overflow:hidden } .bar i::before { content:""; display:block; height:100%; width:var(--w); background:var(--green) }
+.bar.ai i::before { background:var(--copper) } .bar span { width:26px; text-align:right }
+.more { background:var(--mist); padding:8px 8px 24px; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr)); gap:24px 40px }
+.more section { display:flex; flex-direction:column; gap:6px }
+.fact { display:flex; justify-content:space-between; gap:12px; font-size:15px; padding:5px 0; border-bottom:1px solid var(--line) } .fact b { text-align:right; font-variant-numeric:tabular-nums }
+.fact small { display:block; font-size:13px; color:var(--soft) }
+.pt { display:inline-block; min-width:44px; padding:0 6px; border-radius:9px; font-size:13px; text-align:center; background:#dfeae6 } .pt.p1 { background:var(--green); color:#fff } .pt.p5 { background:var(--peach) }
+.more ul { padding-left:18px; font-size:15px } .more li { margin-bottom:6px }
+.test { background:var(--peach); padding:32px var(--gut) }
+.test .t { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 12px; font-weight:600 } .test i { grid-column:1/-1; height:22px; border-radius:4px; background:#e7a981; overflow:hidden } .test i::before { content:""; display:block; height:100%; width:var(--w); background:var(--rust) }
+.test p { max-width:70ch }
+footer { background:var(--deep); color:#d3e8e2; padding:24px var(--gut); font-size:15px }
+@media (max-width:760px) {
+  .head { display:none }
+  .line { grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px; gap:4px 10px } .line .cost { text-align:right } .line .total { grid-column:4; grid-row:1 }
+  .line .cost { grid-column:3; grid-row:1 } .line .bar { grid-row:2 } .line .ai { grid-column:2 } .line .ex { grid-column:3/5 }
+  .bar::before { content:attr(data-l); color:var(--soft); font-size:13px }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Symbol finder</h1>
+<div class="steps" id="steps"></div>
+<div class="row" id="views" role="group" aria-label="Which symbols"></div>
+<div class="row"><span class="row" id="prices" role="group" aria-label="Highest price"></span>
+<select class="pill" id="market" aria-label="Market"></select>
+<button class="pill" id="us" aria-pressed="false">US companies only</button>
+<input class="find" id="search" type="search" autocomplete="off" placeholder="Symbol or name" aria-label="Symbol or name"></div>
+</div></header>
+<main><div class="wrap"><p id="said" class="soft" role="status"></p><div>
+<div class="line head"><span>#</span><span>Symbol</span><span class="right">Price</span><span>AI rating</span><span>Expert score</span><span class="right">Score</span></div>
+<div id="list"></div></div>
+<p class="soft small" id="how"></p></div></main>
+<section class="test"><div class="wrap" id="test"></div></section>
+<footer><div class="wrap"><span id="foot"></span></div></footer>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+{
+const D = JSON.parse(document.getElementById("data").textContent), $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const has = (v) => v !== null && v !== undefined, or = (v, f) => has(v) ? f(v) : "unknown";
+const usd = (v) => "$" + v.toFixed(v >= 0.01 ? 4 : 5);
+const big = (v) => { const a = Math.abs(v), s = v < 0 ? "\u2212$" : "$"; for (const [n, u] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) if (a >= n) return s + (a / n).toFixed(1) + u; return s + a.toFixed(0); };
+const pct = (v) => (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v * 100).toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%";
+const share = (v) => (v * 100).toFixed(1) + "%", one = (v) => v.toFixed(1).replace("-", "\u2212");
+const months = (v) => v >= 120 ? "brings in cash" : v < 1 ? "under a month" : v.toFixed(0) + " months";
+const RATIOS = {
+  current_ratio: ["Current ratio", "cash and goods against bills due", one], liabilities_to_assets: ["Owes against owns", "under 100% owns more than it owes", (v) => (v * 100).toLocaleString("en-US", { maximumFractionDigits: 0 }) + "%"],
+  altman_z: ["Altman Z-score", "above 2.6 is safe, below 1.1 is distress", one], return_on_assets: ["Return on assets", "profit or loss against what it owns", pct],
+  runway_months: ["Cash lasts", "at the last year's rate of spending", months], share_growth: ["New shares, 1 year", "more shares make each one worth less", pct],
+  price_to_book: ["Price to book", "minus means it owes more than it owns", one], price_to_sales: ["Price to sales", "low is cheaper", one], revenue_growth: ["Sales growth", "last full year", pct] };
+const points = (name, v) => { if (!has(v) || (name === "price_to_book" && v <= 0)) return 0; const [full, half, up] = D.expert[name], ok = (n) => up ? v >= n : v <= n; return ok(full) ? 1 : ok(half) ? 0.5 : 0; };
+const solid = D.stocks.filter((s) => s.solid), S = { view: "best", top: 0.1, market: "", us: false, text: "" };
+const VIEWS = [["best", "Best 10"], ["solid", `All ${solid.length} solid`], ["all", `All ${D.stocks.length} collected`]], TOPS = [[0.1, "Under a dime"], [0.05, "Under a nickel"], [0.01, "Under a penny"]];
+const uniq = (list) => [...new Set(list)].filter(Boolean).sort();
+const tags = uniq(D.stocks.flatMap((s) => (s.themes || "").split(", "))), sectors = uniq(D.stocks.map((s) => s.sector));
+const option = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+$("market").innerHTML = option("", "Any market") + `<optgroup label="Theme">${tags.map((t) => option("t:" + t, t)).join("")}</optgroup><optgroup label="Sector">${sectors.map((t) => option("s:" + t, t)).join("")}</optgroup>`;
+$("steps").innerHTML = [[D.stocks.length, "collected"], [solid.length, "solid"], [Math.min(10, solid.length), "picked"]].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+const fact = (name, value, note) => `<div class="fact"><span>${name}${note ? `<small>${note}</small>` : ""}</span><b>${value}</b></div>`;
+function more(s) {
+  const ratios = Object.entries(RATIOS).map(([k, [name, note, show]]) => { const p = points(k, s[k]); return fact(name, `${or(s[k], show)} <span class="pt p${p === 1 ? 1 : p ? 5 : 0}">${p === 1 ? "1 pt" : p ? "\u00bd pt" : "0 pts"}</span>`, note); }).join("");
+  const news = s.news.length ? `<ul>${s.news.map(([d, t, by]) => `<li>${esc(t)} <span class="soft small">${esc(d)}${by ? ", " + esc(by) : ""}</span></li>`).join("")}</ul>` : `<p class="soft">Yahoo has no recent news about it.</p>`;
+  return `<section>${s.left_out ? `<p><b>Left out:</b> ${esc(s.left_out.replaceAll("_", " "))}</p>` : ""}<h3>Trading</h3>${[
+    ["ID", s.id], ["Exchange", or(s.exchange, (v) => esc({ OQB: "OTCQB", OQX: "OTCQX", PNK: "OTC Pink" }[v] || v))], ["Sector", or(s.sector, esc)], ["Industry", or(s.industry, esc)], ["Price date", or(s.price_date, esc)],
+    ["Traded a day", or(s.dollars_a_day, big), "average of 20 days"], ["Company value", or(s.market_cap, big)], ["Past month", or(s.move_month, pct)], ["Past year", or(s.move_year, pct)],
+    ["52-week low and high", has(s.low_52_weeks) ? usd(s.low_52_weeks) + " to " + usd(s.high_52_weeks) : "unknown"], ["Usual daily move", or(s.volatility, share), "how readily the price changes"],
+    ["AI odds of doubling", or(s.ai_odds, share), `touching double within ${D.days} trading days`]].map((f) => fact(...f)).join("")}</section>
+  <section><h3>Expert ratios</h3>${ratios}<p class="soft small">From accounts dated ${or(s.last_report, esc)}.</p></section><section><h3>News</h3>${news}</section>`;
+}
+const bar = (kind, label, v) => `<span class="bar ${kind}" data-l="${label}"><i style="--w:${has(v) ? v : 0}%"></i><span>${has(v) ? Math.round(v) : "\u2013"}</span></span>`;
+function draw() {
+  const pills = (id, list, key) => { $(id).innerHTML = list.map(([v, t]) => `<button class="pill" data-key="${key}" data-v="${v}" aria-pressed="${S[key] === v}">${t}</button>`).join(""); };
+  pills("views", VIEWS, "view"); pills("prices", TOPS, "top"); $("us").setAttribute("aria-pressed", S.us);
+  const [kind, want] = [S.market.slice(0, 1), S.market.slice(2)], word = S.text.trim().toLowerCase();
+  let rows = (S.view === "all" ? D.stocks : solid).filter((s) => (S.top === 0.1 && S.view === "all" ? true : has(s.price) && s.price <= S.top)
+    && (!kind || (kind === "s" ? s.sector === want : (s.themes || "").split(", ").includes(want))) && !(S.us && s.foreign_share)
+    && (!word || (s.ticker + " " + (s.name || "")).toLowerCase().includes(word)));
+  rows.sort((a, b) => (has(b.score) - has(a.score)) || (b.score - a.score) || ((b.dollars_a_day || 0) - (a.dollars_a_day || 0)));
+  const found = rows.length; if (S.view === "best") rows = rows.slice(0, 10);
+  $("said").textContent = !found ? "Nothing fits those filters. Try a higher price or any market." : S.view === "best" ? `The best ${rows.length} of ${found} solid symbols that fit. Tap one for its numbers.` : `${found} symbol${found === 1 ? "" : "s"}. Tap one for its numbers.`;
+  $("list").innerHTML = rows.map((s, n) => `<details data-id="${s.id}"><summary><div class="line"><span class="soft">${n + 1}</span><span class="who"><b>${esc(s.ticker)}</b><span>${esc(s.name || "Name unknown")}</span></span><b class="right cost">${or(s.price, usd)}</b>${bar("ai", "AI", s.ai_rating)}${bar("ex", "Expert", s.expert)}<b class="right total">${has(s.score) ? Math.round(s.score) : "\u2013"}</b></div></summary></details>`).join("");
+}
+$("list").addEventListener("toggle", (e) => { const d = e.target; if (d.open && d.children.length === 1) d.insertAdjacentHTML("beforeend", `<div class="more">${more(D.stocks.find((s) => s.id === +d.dataset.id))}</div>`); }, true);
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (!b) return; S[b.dataset.key] = b.dataset.key === "top" ? +b.dataset.v : b.dataset.v; const again = `[data-key="${b.dataset.key}"][data-v="${b.dataset.v}"]`; draw(); document.querySelector(again).focus(); });
+$("us").addEventListener("click", () => { S.us = !S.us; draw(); });
+$("market").addEventListener("change", (e) => { S.market = e.target.value; draw(); });
+$("search").addEventListener("input", (e) => { S.text = e.target.value; draw(); });
+const C = D.check, top = Math.max(C.all, C.ai_top, C.wild_top) || 1, w = Math.round(D.ai_weight * 100);
+$("how").textContent = `Score is ${w}% AI rating and ${100 - w}% expert score. The AI rating ranks the solid symbols from 1 to 100 by their odds of touching double within ${D.days} trading days, learned from past prices. The expert score is the share of points earned on 9 ratios. High odds of doubling usually also mean a high chance of a big fall.`;
+$("test").innerHTML = `<h2>${esc(D.verdict)}</h2>` + [["The AI\u2019s 10 highest each day", C.ai_top], ["The 10 wildest each day, no AI", C.wild_top], ["All of them", C.all]].map(([t, v]) => `<div class="t"><span>${t}</span><span>${share(v)}</span><i style="--w:${100 * v / top}%"></i></div>`).join("") + `<p>The share that touched double within a month, over ${C.newer_rows.toLocaleString("en-US")} newer stock-days from ${esc(C.newer_from)}. The list holds only stocks that still trade today, so real results would be worse.</p>`;
+$("foot").textContent = `Closing prices up to ${D.date}, from Yahoo Finance. A test, not advice. It never places an order.`;
+draw();
+}
+</script>
+</body>
+</html>
