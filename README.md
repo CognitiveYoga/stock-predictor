@@ -28,6 +28,9 @@ can see it.
 
 - **Slots:** shows 1 to 10 stocks at a time. Type a symbol to add
   one, or to replace one when all 10 slots are full.
+- **List:** one row a stock, with every past and live prediction,
+  what happened and how far off it was. Also how many times the
+  stock has doubled in a day over the past 5 years.
 - **Chart:** tap a stock for its price, the predicted range and
   what happened.
 - **My trades:** write down a buy or sell and see its value at the
@@ -106,9 +109,12 @@ They were chosen by trading activity up to 2025-12-23, not by
 what happened afterwards. The list is a setting.
 
 On each chosen date, a stock is used only if it:
-- was priced from $0.001 to $0.10, after undoing later splits
 - averaged at least $10,000 traded a day over 20 trading days
 - traded that day
+
+There is no price limit. Until 2026-12-23 a stock also had to be
+priced from $0.001 to $0.10, so runs saved before then left some
+out. `settings.py` can bring a limit back.
 
 A run can therefore show fewer than 10. All 10 pass on
 2025-12-22 and 2025-12-24. Only AABB, NXGB, BCDS and AIBT
@@ -116,7 +122,7 @@ pass on 2026-12-22, going by Yahoo's data on 2026-12-23.
 
 ### Model
 - Gradient boosted trees (scikit-learn), up to 5 years of history.
-- Train on the 10 stocks' own past days in the price range.
+- Train on the 10 stocks' own past days, at any price.
 - Train only on outcomes known by the chosen date. The one-year
   model therefore learns from starting days at least a year earlier.
 - Predict a middle price and a low-high range for the next day,
@@ -126,8 +132,8 @@ pass on 2026-12-22, going by Yahoo's data on 2026-12-23.
   chosen date. Rank the stocks by them.
 
 ### Stocks you type in
-- Any US stock works. The price and trading limits above apply only
-  to the list of 10.
+- Any US stock works. The trading limit above applies only to the
+  list of 10.
 - Each gets the same past tests as the list, plus a live prediction
   after each close. They are saved in `results/added/`.
 - The next day, week and odds are learned from the list and the

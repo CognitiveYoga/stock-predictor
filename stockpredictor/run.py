@@ -53,6 +53,8 @@ def why_not(view, date, settings):
     if view.index[-1] != date or np.isnan(view["Close"].iloc[-1]):
         return "no price from the data source for that day"
     price = round(float(view["Close"].iloc[-1]), 8)
+    if price <= 0:
+        return "no price from the data source for that day"
     if not settings.min_price <= price <= settings.max_price:
         return f"price {price:.4g} is outside the limits"
     if not view["Volume"].iloc[-1] > 0:

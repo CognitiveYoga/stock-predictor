@@ -10,8 +10,8 @@ class Settings:
     )
     only: str = ""                     # one typed-in stock, at any price
     source: str = "yahoo"             # a name from sources/__init__.py
-    min_price: float = 0.001
-    max_price: float = 0.10
+    min_price: float = 0.0             # 0 and inf mean any price
+    max_price: float = float("inf")
     min_dollar_volume: float = 10_000  # average a day
     average_days: int = 20             # trading days in that average
     years_of_history: int = 5

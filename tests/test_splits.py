@@ -1,4 +1,6 @@
 """Prices must be the ones people really paid on the chosen date."""
+from dataclasses import replace
+
 import pandas as pd
 import pytest
 from conftest import DATE, NOW, FakeSource, add_split
@@ -19,6 +21,7 @@ def test_reverse_split_is_undone(histories):
 
 
 def test_price_limits_use_the_real_price(settings):
+    settings = replace(settings, min_price=0.001, max_price=0.10)
     days = pd.bdate_range("2025-11-03", "2025-12-22")
     flat = pd.DataFrame({"Open": 0.0008, "High": 0.0008, "Low": 0.0008, "Close": 0.0008,
                          "Volume": 1e9, "Split": 1.0}, index=days)

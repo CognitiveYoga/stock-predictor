@@ -62,7 +62,8 @@ def training_table(views, settings):
         table = features(view, settings.average_days).join(answers(view))
         table["ticker"] = ticker
         raw = view["Raw"].round(8)
-        keep = raw.between(settings.min_price, settings.max_price) & (view["Volume"] > 0)
+        keep = (raw > 0) & raw.between(settings.min_price, settings.max_price)
+        keep &= view["Volume"] > 0
         parts.append(table[keep])
     table = pd.concat(parts).rename_axis("date").reset_index()
     return table.sort_values(["date", "ticker"], kind="stable").reset_index(drop=True)

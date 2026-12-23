@@ -104,3 +104,30 @@ def test_chart_prices_keep_the_split(many, settings):
     source = Source({"T0": add_split(many["T0"], "2026-11-02", 0.01)})
     assert prices.save(source, settings, "T0", NOW)
     assert prices.read(settings)["T0"]["splits"] == [["2026-11-02", 0.01]]
+
+
+def test_list_stocks_are_predicted_at_any_price(histories, settings):
+    tiny = histories["T0"].copy()
+    tiny[PRICE] /= 100  # about $0.0002
+    tiny["Volume"] *= 100  # still over the trading limit
+    table = run(DATE, Source({**histories, "T0": tiny}), settings, NOW)[1]
+    assert set(table["ticker"]) == {"T0", "T1", "T2", "T3"}
+    assert table.set_index("ticker").at["T0", "close"] < 0.001
+
+
+def test_doublings_are_counted_from_the_close_before(settings):
+    class HoldsMore(Source):  # as the cache can
+        def prices(self, ticker, start, end):
+            return self.histories[ticker].loc[:end]
+    flat = made_up(3)
+    flat[PRICE] = 0.02
+    days = flat.index
+    flat.loc[days[10], "High"] = 0.09  # before the years that count
+    flat.loc[days[410], "High"] = 0.04  # exactly double
+    flat.loc[days[420], "High"] = 0.0399
+    flat.loc[days[430], ["High", "Volume"]] = [0.09, 0]  # nobody traded
+    flat = add_split(flat, days[440], 0.01)  # a split is not a doubling
+    assert prices.save(HoldsMore({"T0": flat}), settings, "T0", NOW)
+    saved = prices.read(settings)["T0"]
+    assert saved["doublings"] == 1
+    assert saved["market_cap"] == pytest.approx(1e9 * flat["Close"].iloc[-1])
