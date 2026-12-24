@@ -5,7 +5,7 @@
 | [2025-12-22](results/2025-12-22.md) | 10 | 0 of 10 | -6.8% |
 | [2025-12-25](results/2025-12-25.md) | 10 | 0 of 10 | -4.7% |
 | [2026-12-22](results/2026-12-22.md) | 4 | 0 of 4 | -0.4% |
-| [2026-12-23](results/2026-12-23.md) | 5 | 0 of 5 | -3.6% |
+| [2026-12-23](results/2026-12-23.md) | 5 | 0 of 1 | -9.2% |
 | [2026-12-25](results/2026-12-25.md) | 6 | pending | pending |
 
 Newest run: 2026-12-25. Profit or loss is for buying at the close, after costs.
