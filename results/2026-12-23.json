@@ -48,44 +48,99 @@
  "after_the_fact": false,
  "actual": {
   "HYSR": {
-   "day": "pending",
+   "day": 0.012199999764561653,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.09153849901179509
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.0693700856692114
+    }
+   },
+   "next_high": 0.01269999984651804
   },
   "AABB": {
-   "day": "pending",
+   "day": 0.007699999958276749,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.023464063427327958
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.016842127836765614
+    }
+   },
+   "next_high": 0.007699999958276749
   },
   "RITE": {
-   "day": "pending",
+   "day": 0.0008999999845400453,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.13000005820765811
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.03
+    }
+   },
+   "next_high": 0.0010999999940395355
   },
   "NXGB": {
-   "day": "pending",
+   "day": 0.0020000000949949026,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.022631611195379514
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.022631611195379514
+    }
+   },
+   "next_high": 0.0020000000949949026
   },
   "AIBT": {
-   "day": "pending",
+   "day": 0.001500000013038516,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.041428618945031054
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.041428618945031054
+    }
+   },
+   "next_high": 0.001500000013038516
   }
  },
  "latest": {
   "picks": 5,
-  "doubled": "pending",
-  "at_close": "pending"
+  "doubled": "0 of 5",
+  "at_close": "-3.6%"
  }
 }
