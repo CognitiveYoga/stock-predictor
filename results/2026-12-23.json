@@ -48,7 +48,7 @@
  "after_the_fact": false,
  "actual": {
   "HYSR": {
-   "day": 0.012199999764561653,
+   "day": 0.012000000104308128,
    "week": "pending",
    "month": "pending",
    "year": "pending",
@@ -56,51 +56,91 @@
     "traded": true,
     "at_close": {
      "hit": false,
-     "net": -0.09153849901179509
+     "net": -0.10692308794464564
     },
     "at_open": {
      "hit": false,
-     "net": -0.0693700856692114
+     "net": -0.10692308794464564
     }
    },
-   "next_high": 0.01269999984651804
+   "next_high": 0.013000000268220901
   },
   "AABB": {
-   "day": "no data",
+   "day": 0.007300000172108412,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "no data",
-   "next_high": null
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.07575161687946072
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.06947367776092414
+    }
+   },
+   "next_high": 0.007799999788403511
   },
   "RITE": {
-   "day": "no data",
+   "day": 0.0008999999845400453,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "no data",
-   "next_high": null
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.13000005820765811
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.09500000909494724
+    }
+   },
+   "next_high": 0.0010999999940395355
   },
   "NXGB": {
-   "day": "no data",
+   "day": 0.0019000000320374966,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "no data",
-   "next_high": null
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.03
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.03
+    }
+   },
+   "next_high": 0.0020000000949949026
   },
   "AIBT": {
-   "day": "no data",
+   "day": 0.0015999999595806003,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "no data",
-   "next_high": null
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.11285715473625782
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.11285715473625782
+    }
+   },
+   "next_high": 0.0015999999595806003
   }
  },
  "latest": {
   "picks": 5,
-  "doubled": "0 of 1",
-  "at_close": "-9.2%"
+  "doubled": "0 of 5",
+  "at_close": "-4.6%"
  }
 }
