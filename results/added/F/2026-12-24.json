@@ -39,11 +39,22 @@
  "after_the_fact": false,
  "actual": {
   "F": {
-   "day": "pending",
+   "day": 12.550000190734863,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.04568625955020675
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.037120265042985906
+    }
+   },
+   "next_high": 12.699999809265137
   }
  }
 }

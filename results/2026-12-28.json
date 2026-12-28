@@ -1,0 +1,105 @@
+{
+ "eligible": [
+  "HYSR",
+  "AABB",
+  "CYBL",
+  "RITE",
+  "NXGB",
+  "BCDS",
+  "AIBT"
+ ],
+ "left_out": {
+  "MVCO": "trades only $5,221 a day on average",
+  "CRCW": "trades only $7,473 a day on average",
+  "STEK": "no price from the data source for that day"
+ },
+ "checks": {
+  "day": {
+   "rows": 10595,
+   "held_before_widening": 0.8064306593049692
+  },
+  "week": {
+   "rows": 10565,
+   "held_before_widening": 0.7891821440208537
+  },
+  "month": {
+   "rows": 10412,
+   "held_before_widening": 0.6946640316205533
+  },
+  "year": {
+   "rows": 8146,
+   "held_before_widening": 0.31825795644891125
+  },
+  "odds": {
+   "rows": 10595,
+   "doubled": 141,
+   "newer_rows": 3079,
+   "newer_doubled": 43,
+   "guessed_rate": 0.01586836784398945,
+   "real_rate": 0.013965573238064306,
+   "ranking": 0.9080376566473634
+  }
+ },
+ "asked": "2026-12-28",
+ "close_date": "2026-12-28",
+ "early": false,
+ "made_at": "2026-12-28T22:22:16+00:00",
+ "source": "Yahoo Finance",
+ "after_the_fact": false,
+ "actual": {
+  "HYSR": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "AABB": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "CYBL": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "RITE": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "NXGB": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "BCDS": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "AIBT": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  }
+ },
+ "latest": {
+  "picks": 7,
+  "doubled": "pending",
+  "at_close": "pending"
+ }
+}
