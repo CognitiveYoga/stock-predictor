@@ -48,7 +48,7 @@
  "after_the_fact": false,
  "actual": {
   "HYSR": {
-   "day": 0.011500000022351742,
+   "day": 0.010999999940395355,
    "week": "pending",
    "month": "pending",
    "year": "pending",
@@ -56,17 +56,17 @@
     "traded": true,
     "at_close": {
      "hit": false,
-     "net": -0.07166667313418448
+     "net": -0.11333334626836897
     },
     "at_open": {
      "hit": false,
-     "net": -0.07958676986233978
+     "net": -0.11333334626836897
     }
    },
-   "next_high": 0.012199999764561653
+   "next_high": 0.013000000268220901
   },
   "AABB": {
-   "day": 0.007899999618530273,
+   "day": 0.00800000037997961,
    "week": "pending",
    "month": "pending",
    "year": "pending",
@@ -74,17 +74,17 @@
     "traded": true,
     "at_close": {
      "hit": false,
-     "net": 0.05219170305150381
+     "net": 0.06589043717365042
     },
     "at_open": {
      "hit": false,
-     "net": 0.08267599537067108
+     "net": 0.0366667411724744
     }
    },
    "next_high": 0.008100000210106373
   },
   "RITE": {
-   "day": 0.0008999999845400453,
+   "day": 0.0009500000160187483,
    "week": "pending",
    "month": "pending",
    "year": "pending",
@@ -92,11 +92,11 @@
     "traded": true,
     "at_close": {
      "hit": false,
-     "net": -0.03
+     "net": 0.025555591486211143
     },
     "at_open": {
      "hit": false,
-     "net": -0.13000005820765811
+     "net": -0.08000002910382906
     }
    },
    "next_high": 0.0010000000474974513
@@ -120,7 +120,7 @@
    "next_high": 0.0020000000949949026
   },
   "BCDS": {
-   "day": 0.017000000923871994,
+   "day": 0.01940000057220459,
    "week": "pending",
    "month": "pending",
    "year": "pending",
@@ -128,14 +128,14 @@
     "traded": true,
     "at_close": {
      "hit": false,
-     "net": -0.021097882830225706
+     "net": 0.12133532862973986
     },
     "at_open": {
      "hit": false,
-     "net": -0.03
+     "net": 0.041823181677664883
     }
    },
-   "next_high": 0.017000000923871994
+   "next_high": 0.01940000057220459
   },
   "AIBT": {
    "day": 0.001500000013038516,
@@ -150,15 +150,15 @@
     },
     "at_open": {
      "hit": false,
-     "net": -0.03
+     "net": -0.09249996816768466
     }
    },
-   "next_high": 0.001500000013038516
+   "next_high": 0.0015999999595806003
   }
  },
  "latest": {
   "picks": 6,
   "doubled": "0 of 6",
-  "at_close": "-5.8%"
+  "at_close": "-3.0%"
  }
 }

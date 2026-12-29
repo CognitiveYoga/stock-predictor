@@ -48,58 +48,105 @@
  "after_the_fact": false,
  "actual": {
   "HYSR": {
-   "day": "pending",
+   "day": 0.011300000362098217,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.0027272342428685536
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.047391274770852115
+    }
+   },
+   "next_high": 0.011900000274181366
   },
   "AABB": {
-   "day": "pending",
+   "day": 0.007600000128149986,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.08000002910382906
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.06797462086917158
+    }
+   },
+   "next_high": 0.00800000037997961
   },
   "CYBL": {
-   "day": "pending",
+   "day": 0.00139999995008111,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.2427272342428686
+    },
+    "at_open": {
+     "hit": false,
+     "net": 0.2427272342428686
+    }
+   },
+   "next_high": 0.001500000013038516
   },
   "RITE": {
-   "day": "pending",
+   "day": 0.0007999999797903001,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.18789477231491744
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.2300000582076581
+    }
+   },
+   "next_high": 0.0010000000474974513
   },
   "NXGB": {
-   "day": "pending",
+   "day": "no data",
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": "no data",
+   "next_high": null
   },
   "BCDS": {
-   "day": "pending",
+   "day": "no data",
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": "no data",
+   "next_high": null
   },
   "AIBT": {
-   "day": "pending",
+   "day": "no data",
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": "no data",
+   "next_high": null
   }
  },
  "latest": {
   "picks": 7,
-  "doubled": "pending",
-  "at_close": "pending"
+  "doubled": "0 of 4",
+  "at_close": "-0.7%"
  }
 }
