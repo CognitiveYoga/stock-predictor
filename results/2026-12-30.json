@@ -1,0 +1,91 @@
+{
+ "eligible": [
+  "HYSR",
+  "AABB",
+  "CYBL",
+  "RITE",
+  "AIBT"
+ ],
+ "left_out": {
+  "MVCO": "no price from the data source for that day",
+  "CRCW": "trades only $7,061 a day on average",
+  "NXGB": "no price from the data source for that day",
+  "BCDS": "no price from the data source for that day",
+  "STEK": "no price from the data source for that day"
+ },
+ "checks": {
+  "day": {
+   "rows": 10595,
+   "held_before_widening": 0.8057905009759271
+  },
+  "week": {
+   "rows": 10567,
+   "held_before_widening": 0.7827788649706457
+  },
+  "month": {
+   "rows": 10403,
+   "held_before_widening": 0.6886543535620053
+  },
+  "year": {
+   "rows": 8147,
+   "held_before_widening": 0.3146208630079598
+  },
+  "odds": {
+   "rows": 10595,
+   "doubled": 141,
+   "newer_rows": 3074,
+   "newer_doubled": 43,
+   "guessed_rate": 0.016451800732759873,
+   "real_rate": 0.01398828887443071,
+   "ranking": 0.9026532037166335
+  }
+ },
+ "asked": "2026-12-30",
+ "close_date": "2026-12-30",
+ "early": false,
+ "made_at": "2026-12-30T23:51:55+00:00",
+ "source": "Yahoo Finance",
+ "after_the_fact": false,
+ "actual": {
+  "HYSR": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "AABB": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "CYBL": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "RITE": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  },
+  "AIBT": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  }
+ },
+ "latest": {
+  "picks": 5,
+  "doubled": "pending",
+  "at_close": "pending"
+ }
+}

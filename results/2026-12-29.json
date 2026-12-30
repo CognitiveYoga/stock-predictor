@@ -48,37 +48,81 @@
  "after_the_fact": false,
  "actual": {
   "HYSR": {
-   "day": "pending",
+   "day": 0.010599999688565731,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.06636365945427888
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.10826089843797768
+    }
+   },
+   "next_high": 0.011500000022351742
   },
   "AABB": {
-   "day": "pending",
+   "day": 0.007499999832361937,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.05723738017149013
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.01648650944641125
+    }
+   },
+   "next_high": 0.007699999958276749
   },
   "CYBL": {
-   "day": "pending",
+   "day": 0.0013000000035390258,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": -0.16333333850734763
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.16333333850734763
+    }
+   },
+   "next_high": 0.0015999999595806003
   },
   "RITE": {
-   "day": "pending",
+   "day": 0.0008999999845400453,
    "week": "pending",
    "month": "pending",
    "year": "pending",
-   "trade": "pending"
+   "trade": {
+    "traded": true,
+    "at_close": {
+     "hit": false,
+     "net": 0.09500000909494724
+    },
+    "at_open": {
+     "hit": false,
+     "net": -0.03
+    }
+   },
+   "next_high": 0.0008999999845400453
   }
  },
  "latest": {
   "picks": 4,
-  "doubled": "pending",
-  "at_close": "pending"
+  "doubled": "0 of 4",
+  "at_close": "-4.8%"
  }
 }

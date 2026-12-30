@@ -54,7 +54,7 @@
  "actual": {
   "AABB": {
    "day": 0.0076500000432133675,
-   "week": 0.007600000128149986,
+   "week": 0.007710000034421682,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -72,7 +72,7 @@
   },
   "NXGB": {
    "day": 0.0019000000320374966,
-   "week": "no data",
+   "week": 0.001500000013038516,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -90,7 +90,7 @@
   },
   "BCDS": {
    "day": 0.016599999740719795,
-   "week": "no data",
+   "week": 0.019300000742077827,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -108,7 +108,7 @@
   },
   "AIBT": {
    "day": 0.00139999995008111,
-   "week": "no data",
+   "week": 0.00139999995008111,
    "month": "pending",
    "year": "pending",
    "trade": {
