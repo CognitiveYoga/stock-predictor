@@ -49,7 +49,7 @@
  "actual": {
   "HYSR": {
    "day": 0.012000000104308128,
-   "week": 0.010599999688565731,
+   "week": 0.009999999776482582,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -85,7 +85,7 @@
   },
   "RITE": {
    "day": 0.0008999999845400453,
-   "week": 0.0008999999845400453,
+   "week": 0.0010000000474974513,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -103,7 +103,7 @@
   },
   "NXGB": {
    "day": 0.0019000000320374966,
-   "week": "no data",
+   "week": 0.001500000013038516,
    "month": "pending",
    "year": "pending",
    "trade": {

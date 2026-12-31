@@ -1,0 +1,49 @@
+{
+ "eligible": [
+  "F"
+ ],
+ "left_out": {},
+ "checks": {
+  "day": {
+   "rows": 11851,
+   "held_before_widening": 0.8434504792332268
+  },
+  "week": {
+   "rows": 11821,
+   "held_before_widening": 0.8108974358974359
+  },
+  "month": {
+   "rows": 1236,
+   "held_before_widening": 0.36363636363636365
+  },
+  "year": {
+   "rows": 1005,
+   "held_before_widening": 0.18326693227091634
+  },
+  "odds": {
+   "rows": 11851,
+   "doubled": 141,
+   "newer_rows": 3388,
+   "newer_doubled": 43,
+   "guessed_rate": 0.016172535674348384,
+   "real_rate": 0.01269185360094451,
+   "ranking": 0.9167831195467028,
+   "own_scale": 0.9676562400268217
+  }
+ },
+ "asked": "2026-12-31",
+ "close_date": "2026-12-31",
+ "early": false,
+ "made_at": "2026-12-31T22:20:47+00:00",
+ "source": "Yahoo Finance",
+ "after_the_fact": false,
+ "actual": {
+  "F": {
+   "day": "pending",
+   "week": "pending",
+   "month": "pending",
+   "year": "pending",
+   "trade": "pending"
+  }
+ }
+}

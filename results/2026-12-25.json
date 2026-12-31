@@ -49,7 +49,7 @@
  "actual": {
   "HYSR": {
    "day": 0.010999999940395355,
-   "week": "pending",
+   "week": 0.010999999940395355,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -67,7 +67,7 @@
   },
   "AABB": {
    "day": 0.00800000037997961,
-   "week": "pending",
+   "week": 0.00800000037997961,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -85,7 +85,7 @@
   },
   "RITE": {
    "day": 0.0009500000160187483,
-   "week": "pending",
+   "week": 0.0010000000474974513,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -103,7 +103,7 @@
   },
   "NXGB": {
    "day": 0.0015999999595806003,
-   "week": "pending",
+   "week": 0.001500000013038516,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -121,7 +121,7 @@
   },
   "BCDS": {
    "day": 0.01940000057220459,
-   "week": "pending",
+   "week": 0.02250000089406967,
    "month": "pending",
    "year": "pending",
    "trade": {
@@ -139,7 +139,7 @@
   },
   "AIBT": {
    "day": 0.001500000013038516,
-   "week": "pending",
+   "week": 0.00139999995008111,
    "month": "pending",
    "year": "pending",
    "trade": {
